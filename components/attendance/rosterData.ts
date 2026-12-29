@@ -2,6 +2,26 @@ import type { KeyboardEvent } from "react";
 
 export type Status = "ATTEND" | "LATE" | "ABSENT" | "OTHER" | null;
 
+export const statusLabel = { ATTEND: "출석", LATE: "지각", ABSENT: "결석", OTHER: "기타" };
+
+const consonants = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+
+function initials(name: string) {
+  return [...name].map((letter) => {
+    // 한글 완성형은 초성마다 중성 21개 × 종성 28개 순서로 배치된다.
+    const index = Math.floor((letter.charCodeAt(0) - 0xac00) / (21 * 28));
+    return consonants[index] ?? letter;
+  }).join("");
+}
+
+export function matchesName(name: string, query: string) {
+  const term = query.replaceAll(" ", "").toLowerCase();
+  if (!term || name.replaceAll(" ", "").toLowerCase().includes(term)) return true;
+  if (!consonants.includes(term[0])) return false;
+  const letters = initials(name);
+  return term.length === 1 ? letters.startsWith(term) : letters.includes(term);
+}
+
 export function classLabel(room: { schoolType: string; grade: number; classNumber: number }) {
   const schools: Record<string, string> = { MIDDLE: "중학교", HIGH: "고등학교", ELEMENTARY: "초등학교" };
   return `${schools[room.schoolType] ?? room.schoolType} ${room.grade}학년 ${room.classNumber}반`;
@@ -19,7 +39,7 @@ export interface Person {
   number?: number;
   description?: string;
   role?: string;
-  onMark: () => Promise<void>;
+  onMark: () => Promise<boolean>;
 }
 
 export interface Section {
@@ -36,6 +56,14 @@ export function summary(statuses: Status[]) {
   const rate = attendanceRate(present, statuses.length);
 
   return { attended, late, remaining, present, rate, total: statuses.length };
+}
+
+export type Totals = ReturnType<typeof summary>;
+
+export interface RosterBodyProps {
+  type: "student" | "teacher";
+  preview?: boolean;
+  sections: (Section & { totals: Totals })[];
 }
 
 export function grouped(sections: Section[], byClass: boolean) {
@@ -55,7 +83,7 @@ export function navigate(event: KeyboardEvent<HTMLUListElement>) {
   const row = (event.target as HTMLElement).closest("li");
   const next = forward ? row?.nextElementSibling : row?.previousElementSibling;
   if (!next) return;
-  const target = next.querySelector("button") ?? next.querySelector<HTMLElement>("[tabindex]");
+  const target = next.querySelector("button");
   if (target) {
     event.preventDefault();
     target.focus();

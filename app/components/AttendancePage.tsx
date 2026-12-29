@@ -1,19 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, LayoutGrid, List, Moon, RotateCcw, Sun } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Moon, RotateCcw, Sun } from "lucide-react";
 import dynamic from "next/dynamic";
-import DatePicker from "@/app/(shared)/(components)/DatePicker";
 import useThemeStore from "@/app/(shared)/(store)/themeStore";
 import useAttendanceStore from "@/app/(shared)/(store)/attendanceStore";
-import { addDays, getAttendanceSunday } from "@/app/(shared)/utils/dateUtil";
-import AttendanceBoard, { type View } from "@/components/attendance/AttendanceBoard";
+import { getAttendanceSunday } from "@/app/(shared)/utils/dateUtil";
+import AttendanceBoard from "@/components/attendance/AttendanceBoard";
+import AttendanceHeading from "@/components/attendance/AttendanceHeading";
+import theme from "@/components/attendance/theme.module.css";
 import { sample, teachers, type Sample } from "./sample";
 import styles from "./page.module.css";
+import type { View } from "@/components/attendance/views";
+import ViewPicker from "./ViewPicker";
 
 const LiveAttendance = dynamic(() => import("@/components/attendance/LiveAttendance"), { ssr: false });
 
-export default function AttendancePage({ live, today, initialView }: { live: boolean; today: string; initialView: View }) {
+interface Props {
+  live: boolean;
+  today: string;
+  initialView: View;
+}
+
+export default function AttendancePage({ live, today, initialView }: Props) {
   const [view, setView] = useState(initialView);
   const { isDark, syncTheme, toggleTheme } = useThemeStore();
   const selectedDate = useAttendanceStore((state) => state.selectedDate);
@@ -28,16 +37,35 @@ export default function AttendancePage({ live, today, initialView }: { live: boo
 
   useEffect(() => { syncTheme(); }, [syncTheme]);
 
-  function moveWeek(by: number) {
-    setDate(addDays(date, by * 7));
+  function selectView(next: View) {
+    setView(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", next);
+    window.history.replaceState(null, "", url);
   }
 
-  function updateSample(update: (current: Sample) => Sample) {
+  const updateSample = useCallback((update: (current: Sample) => Sample) => {
     setSamples((prev) => ({ ...prev, [date]: update(prev[date] ?? sample) }));
-  }
+  }, [date]);
+  const markStudent = useCallback(async (id: number, classId: number, status: "ATTEND" | "LATE") =>
+    updateSample((current) => ({
+      ...current,
+      classes: current.classes.map((room) => ({
+        ...room,
+        students: room.students.map((student) =>
+          student.id === id && student.studentClassId === classId
+            ? { ...student, status: status === "ATTEND" ? "attended" : "late" }
+            : student
+        ),
+      })),
+    })), [updateSample]);
+  const markTeacher = useCallback(async (id: number, status: "ATTEND" | "LATE") =>
+    updateSample((current) => ({
+      ...current, statuses: { ...current.statuses, [id]: { status } },
+    })), [updateSample]);
 
   return (
-    <div className={styles.page} lang="ko" data-view={view}>
+    <div className={`${theme.theme} ${styles.page}`} lang="ko" data-view={view}>
       <header className={styles.header}>
         <div className={styles.inner}>
           <div className={styles.brand}>
@@ -49,21 +77,14 @@ export default function AttendancePage({ live, today, initialView }: { live: boo
           </div>
           <span className={styles.ministry}>서빙고 파워웨이브 3부</span>
           <div className={styles.actions}>
-            <div className={styles.views} role="group" aria-label="보기 방식">
-              <button type="button" aria-pressed={view === "cards"} onClick={() => setView("cards")}>
-                <LayoutGrid size={16} />카드형
-              </button>
-              <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>
-                <List size={17} />목록형
-              </button>
-            </div>
+            <ViewPicker view={view} onSelect={selectView} />
             {!live && (
               <button type="button" aria-label="미리보기 초기화" title="미리보기 초기화" onClick={() => {
                 setSamples({});
                 setSampleDate(thisSunday);
                 setResetKey((prev) => prev + 1);
               }}>
-                <RotateCcw size={16} /> <span>미리보기 초기화</span>
+                <RotateCcw size={18} />
               </button>
             )}
             <button type="button" aria-label={isDark ? "라이트 모드" : "다크 모드"} onClick={toggleTheme}>
@@ -73,15 +94,9 @@ export default function AttendancePage({ live, today, initialView }: { live: boo
         </div>
       </header>
       <main className={styles.inner}>
-        <div className={styles.heading}>
-          <h1>출석 체크 <span data-live={live}>{live ? "실제 출석" : "미리보기"}</span></h1>
-          <div className={styles.date}>
-            <button type="button" aria-label="이전 주" onClick={() => moveWeek(-1)}><ChevronLeft size={18} /></button>
-            <DatePicker value={date} onChange={setDate} className={styles.picker} />
-            <button type="button" aria-label="다음 주" onClick={() => moveWeek(1)} disabled={date >= thisSunday}><ChevronRight size={18} /></button>
-            {date !== thisSunday && <button type="button" onClick={() => setDate(thisSunday)}>이번 주</button>}
-          </div>
-        </div>
+        <AttendanceHeading date={date} onChange={setDate}>
+          <span className={styles.badge} data-live={live}>{live ? "실제 출석" : "미리보기"}</span>
+        </AttendanceHeading>
         {live ? <LiveAttendance view={view} /> : (
           <AttendanceBoard
             preview
@@ -90,20 +105,8 @@ export default function AttendancePage({ live, today, initialView }: { live: boo
             classes={data.classes}
             teachers={teachers}
             statuses={data.statuses}
-            onMarkStudent={async (id, classId, status) => updateSample((current) => ({
-              ...current,
-              classes: current.classes.map((room) => ({
-                ...room,
-                students: room.students.map((student) =>
-                  student.id === id && student.studentClassId === classId
-                    ? { ...student, status: status === "ATTEND" ? "attended" : "late" }
-                    : student
-                ),
-              })),
-            }))}
-            onMarkTeacher={async (id, status) => updateSample((current) => ({
-              ...current, statuses: { ...current.statuses, [id]: { status } },
-            }))}
+            onMarkStudent={markStudent}
+            onMarkTeacher={markTeacher}
           />
         )}
       </main>

@@ -1,14 +1,12 @@
 "use client";
 
-import FaceImageHoverPreview from "@/app/(shared)/(components)/FaceImageHoverPreview";
+import { memo, useMemo } from "react";
 import {
   getTeacherAttendanceStatus,
   type TeacherAttendanceStatuses,
 } from "@/app/(shared)/(hooks)/useTeacherAttendance";
 import Roster, { type PanelProps } from "./Roster";
-import { classLabel, navigate } from "./rosterData";
-import CheckIn from "./CheckIn";
-import styles from "./attendance.module.css";
+import { classLabel } from "./rosterData";
 
 export interface Teacher {
   id: number;
@@ -21,7 +19,7 @@ export interface Teacher {
 interface Props extends PanelProps {
   teachers: Teacher[];
   statuses: TeacherAttendanceStatuses;
-  onMark: (teacher: Teacher) => Promise<void>;
+  onMark: (teacher: Teacher) => Promise<boolean>;
 }
 
 function teacherInfo(teacher: Teacher) {
@@ -33,38 +31,18 @@ function teacherInfo(teacher: Teacher) {
   return { role, description: role };
 }
 
-export default function TeacherAttendance({ teachers, statuses, onMark, ...panel }: Props) {
-  const people = teachers.map((teacher) => ({
-    id: teacher.id,
-    name: teacher.name,
-    hasFaceImage: teacher.hasFaceImage,
-    ...teacherInfo(teacher),
-    status: getTeacherAttendanceStatus(statuses, teacher.id),
-    onMark: () => onMark(teacher),
-  }));
+export default memo(function TeacherAttendance({ teachers, statuses, onMark, ...panel }: Props) {
+  const sections = useMemo(() => teachers.length ? [{
+    title: "전체 선생님",
+    people: teachers.map((teacher) => ({
+      id: teacher.id,
+      name: teacher.name,
+      hasFaceImage: teacher.hasFaceImage,
+      ...teacherInfo(teacher),
+      status: getTeacherAttendanceStatus(statuses, teacher.id),
+      onMark: () => onMark(teacher),
+    })),
+  }] : [], [teachers, statuses, onMark]);
 
-  return (
-    <Roster {...panel} type="teacher" sections={people.length ? [{ title: "전체 선생님", people }] : []}>
-      {([group]) => (
-        <ul className={styles.teachers} onKeyDown={navigate}>
-          {group.people.map((teacher) => (
-            <li key={teacher.id}>
-              <span className={styles.initial} data-color={Math.abs(teacher.id) % 5} aria-hidden>
-                {teacher.name.charAt(0)}
-              </span>
-              <div>
-                <FaceImageHoverPreview
-                  type="teacher" name={teacher.name} id={teacher.id}
-                  hasFaceImage={panel.preview ? false : teacher.hasFaceImage}
-                  className={styles.name}
-                />
-                <p>{teacher.description}</p>
-              </div>
-              <CheckIn name={teacher.name} status={teacher.status} onMark={teacher.onMark} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Roster>
-  );
-}
+  return <Roster {...panel} type="teacher" sections={sections} />;
+});
