@@ -2,39 +2,47 @@
 
 import { useState } from "react";
 import { Check, CircleCheck, Clock3, LoaderCircle } from "lucide-react";
-import type { Status } from "./rosterData";
+import { statusLabel, type Person } from "./rosterData";
 import styles from "./attendance.module.css";
 
-export default function CheckIn({ name, status, onMark }: {
-  name: string;
-  status: Status;
-  onMark: () => Promise<void>;
-}) {
+export default function CheckIn({ person, className }: { person: Person; className?: string }) {
+  const { name, status, onMark } = person;
   const [saving, setSaving] = useState(false);
-  if (status) {
-    const label = { ATTEND: "출석", LATE: "지각", ABSENT: "결석", OTHER: "기타" }[status];
-    return (
-      <span className={styles.status} data-status={status}>
-        {status === "ATTEND" && <CircleCheck size={15} strokeWidth={2.4} />}
-        {status === "LATE" && <Clock3 size={15} strokeWidth={2.4} />}
-        {label}
-      </span>
-    );
+  const [fresh, setFresh] = useState(false);
+  const label = status ? statusLabel[status] : "출석하기";
+
+  async function mark() {
+    if (saving || status) return;
+    setSaving(true);
+    setFresh(true);
+    try {
+      if (!await onMark()) setFresh(false);
+    } finally {
+      setSaving(false);
+    }
   }
+
+  // 체크한 뒤에도 같은 버튼을 유지해 키보드 초점이 사라지지 않게 한다.
   return (
     <button
       type="button"
-      aria-label={`${name} 출석하기`}
-      className={styles.checkIn}
-      disabled={saving}
-      onClick={async () => {
-        setSaving(true);
-        try { await onMark(); } finally { setSaving(false); }
+      className={`${styles.mark} ${className ?? (status ? styles.status : styles.checkIn)}`}
+      data-status={status ?? "pending"}
+      data-fresh={fresh && !!status}
+      aria-label={`${name} ${label}`}
+      aria-busy={saving}
+      aria-disabled={saving || !!status}
+      onClick={mark}
+      onAnimationEnd={(event) => {
+        if (event.animationName.includes("checked")) setFresh(false);
       }}
     >
-      {saving ? <LoaderCircle size={16} className="animate-spin" /> : <Check size={16} strokeWidth={2.6} />}
-      출석하기
+      {status === "ATTEND" ? <CircleCheck size={16} strokeWidth={2.4} />
+        : status === "LATE" ? <Clock3 size={16} strokeWidth={2.4} />
+        : saving ? <LoaderCircle size={16} className="animate-spin" />
+        : status ? null
+        : <Check size={16} strokeWidth={2.6} />}
+      {label}
     </button>
   );
 }
-

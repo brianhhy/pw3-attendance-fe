@@ -1,21 +1,20 @@
 .board {
-  --accent: #08785e;
-  --tone: #08785e;
-  --subtle: #617470;
+  --accent: var(--theme);
+  --tone: var(--theme-tone);
+  --subtle: var(--muted);
   --line: var(--border);
   --soft: var(--surface);
-  --tint: #daf5e9;
+  --tint: #e5efff;
   display: grid;
-  grid-template-columns: clamp(278px, 23vw, 320px) minmax(0, 1fr);
-  gap: clamp(28px, 3vw, 48px);
-  height: max(550px, calc(100dvh - 171px));
+  grid-template-columns: clamp(278px, 25cqi, 320px) minmax(0, 1fr);
+  gap: clamp(24px, 3cqi, 48px);
+  height: var(--board-height, calc(100dvh - 152px));
+  min-height: 550px;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 :global(.dark) .board {
-  --tone: #73e0b9;
-  --subtle: #a8c1bb;
-  --tint: #1b493e;
+  --tint: #213967;
 }
 
 .rail { display: flex; flex-direction: column; gap: 18px; min-height: 0; margin-bottom: 28px; }
@@ -23,33 +22,33 @@
   border-radius: 22px;
   padding: 20px;
   color: white;
-  background: linear-gradient(125deg, #113f38 20%, #125a48);
-  box-shadow: 0 5px 18px #112f2312;
+  background: linear-gradient(125deg, #16409f 20%, #1f5fdc);
+  box-shadow: 0 5px 18px #16409f1f;
 }
 .tabs, .tabs button, .count, .stats, .stats span, .groups button,
 .heading, .heading p, .heading span { display: flex; align-items: center; }
-.tabs { padding: 4px; border-radius: 14px; background: #062821a1; }
+.tabs { padding: 4px; border-radius: 14px; background: #0b2663a1; }
 .tabs button {
   flex: 1;
   justify-content: center;
   height: 42px;
-  color: #d0e6e1;
+  color: #dbe7ff;
   gap: 7px;
   font-size: 16px;
   font-weight: 650;
   border-radius: 11px;
 }
-.tabs button[aria-pressed=true] { color: #123d30; background: #c5f992; }
-.count { gap: 7px; margin: 20px 4px 10px; color: #c7e4da; font-size: 17px; align-items: baseline; font-weight: 500; }
+.tabs button[aria-pressed=true] { color: #16409f; background: white; }
+.count { gap: 7px; margin: 20px 4px 10px; color: #d3e2ff; font-size: 17px; align-items: baseline; font-weight: 500; }
 .count strong { color: white; font-size: 38px; line-height: 1.25; font-weight: 720; letter-spacing: -.05em; }
-.count span { font-size: 20px; margin-left: auto; font-weight: 700; color: #c5f992; }
+.count span { font-size: 20px; margin-left: auto; font-weight: 700; color: white; }
 .bar { height: 7px; margin-inline: 4px; border-radius: 8px; overflow: hidden; background: #ffffff26; }
-.bar span { display: block; height: 100%; border-radius: 8px; background: #baf687; transition: width .28s; }
-.stats { justify-content: space-between; margin: 18px 4px 3px; color: #e0f3ed; }
+.bar span { display: block; height: 100%; background: white; transform-origin: 0 50%; transition: transform .28s; }
+.stats { justify-content: space-between; margin: 18px 4px 3px; color: #e4edff; }
 .stats span { gap: 4px; font-size: 14px; font-weight: 500; }
-.stats span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #99ecbc; margin-right: 2px; }
+.stats span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7eeabf; margin-right: 2px; }
 .stats span:nth-child(2)::before { background: #ffca65; }
-.stats span:last-child::before { background: #aac1ba; }
+.stats span:last-child::before { background: #a9c0ee; }
 .stats b { font-size: 15px; color: white; }
 
 .groups {
@@ -82,7 +81,7 @@
 .content input { font-size: 17px; }
 .content > div:first-child > div { height: 56px; border-radius: 16px; padding-inline: 18px 10px; }
 .content > div:first-child > button { font-size: 15px; }
-.results { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; padding: 0 3px 40px; }
+.results { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; margin-inline: -3px; padding: 0 3px 72px; }
 .results article + article { margin-top: 14px; }
 .heading { background: var(--bg); padding: 17px 0 15px; gap: 14px; position: sticky; top: 0; z-index: 2; }
 .heading h2 { font-size: 21px; font-weight: 700; letter-spacing: -.045em; }
@@ -110,27 +109,25 @@
   background: color-mix(in srgb, var(--surface), var(--tint) 30%);
   cursor: pointer;
   border-color: color-mix(in srgb, var(--accent), var(--surface) 56%);
-  box-shadow: 0 3px 7px #0d72590b;
+  box-shadow: 0 3px 7px #1c5fdc0f;
   transition: border-color .15s, box-shadow .15s;
 }
-.tile[data-status="pending"]:hover, .tile:focus-within {
+.tile[data-status="pending"]:hover, .tile:has(button:focus-visible) {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent);
 }
-.tile button { height: 37px; padding-inline: 18px; border-radius: 11px; }
+.tile button { height: 38px; margin: 0; padding-inline: 18px; border-radius: 11px; }
+.tile button[data-status]:not([data-status=pending]) { background: transparent; font-size: 15px; }
 .tile[data-status="pending"] .name { cursor: pointer; }
 .tile p { color: var(--subtle); font-size: 13px; line-height: 1.45; margin-top: -9px; }
 .name { font-size: 23px; font-weight: 680; letter-spacing: -.03em; overflow-wrap: anywhere; }
 .number { position: absolute; left: 15px; top: 12px; color: var(--subtle); font-size: 13px; font-weight: 500; }
-.tile > span[data-status] { background: transparent; font-size: 15px; }
-.tile > span[data-status], .tile button { margin: 0; }
-.tile > span[data-status] svg { width: 17px; height: 17px; }
 
-@media (max-width: 1110px) {
+@container (max-width: 1000px) {
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 900px) {
-  .board { height: auto; display: block; }
+@container (max-width: 820px) {
+  .board { height: auto; min-height: 0; display: block; }
   .rail { gap: 12px; margin-bottom: 14px; }
   .overview { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; align-items: center; padding: 16px; }
   .tabs { grid-row: 1 / 3; }
@@ -151,7 +148,7 @@
   .heading { top: 58px; }
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (max-width: 680px) {
+@container (max-width: 640px) {
   .overview { grid-template-columns: 1fr; gap: 12px; padding: 13px; border-radius: 18px; }
   .tabs { grid-row: auto; }
   .count { display: none; }
@@ -171,7 +168,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tile, .bar span { transition: none; }
 }
-@media (max-width: 360px) {
+@container (max-width: 328px) {
   .content > div:first-child > div > svg { display: none; }
   .content input { padding-inline: 2px; }
 }

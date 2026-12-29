@@ -1,0 +1,25 @@
+/* 출석 화면의 색과 글꼴. /attendance와 /components 미리보기가 함께 쓴다. */
+.theme {
+  --surface: #fff;
+  --text: #17223a;
+  --muted: #55647c;
+  --border: #e3e8f0;
+  --bg: #f5f7fb;
+  /* globals.css의 브랜드 파랑. 글자에는 대비를 위해 조금 더 진한 색을 쓴다. */
+  --theme: #2c79ff;
+  --theme-tone: #1c5fdc;
+  --theme-hover: #1c5fdc;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  letter-spacing: -.025em;
+}
+:global(.dark) .theme {
+  --surface: #171f2e;
+  --text: #f1f5ff;
+  --muted: #b5c1d6;
+  --border: #303b50;
+  --bg: #0e1522;
+  --theme-tone: color-mix(in srgb, var(--theme) 45%, white);
+}
+.theme button:not(:disabled, [aria-disabled=true]) { cursor: pointer; }

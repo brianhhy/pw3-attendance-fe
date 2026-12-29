@@ -1,36 +1,15 @@
-.page {
-  --surface: #fff;
-  --text: #17223a;
-  --muted: #55647c;
-  --border: #e3e8f0;
-  --bg: #f5f7fb;
-  height: 100dvh;
-  overflow-y: auto;
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  letter-spacing: -.025em;
-}
-
-:global(.dark) .page {
-  --surface: #171f2e;
-  --text: #f1f5ff;
-  --muted: #b5c1d6;
-  --border: #303b50;
-  --bg: #0e1522;
-}
-
-.page button:not(:disabled) { cursor: pointer; }
+.page { position: relative; height: 100dvh; overflow-y: auto; }
 .inner { width: min(1280px, 92%); margin-inline: auto; }
 .header { background: var(--surface); border-bottom: 1px solid var(--border); }
-.header .inner, .brand, .actions, .actions button, .heading, .heading h1, .date, .date > button {
+.header .inner, .brand, .actions, .actions > button {
   display: flex;
   align-items: center;
 }
-
-.header .inner { height: 70px; }
+.header .inner { height: 64px; }
 .brand { gap: 6px; font: 900 25px/1 var(--font-gmarket-sans), sans-serif; letter-spacing: -.07em; padding-top: 4px; }
 .brand svg { margin-top: -5px; }
+.brand path:first-child { stroke: color-mix(in srgb, var(--theme) 55%, white); }
+.brand path:last-child { stroke: var(--theme); }
 .ministry {
   margin-left: 17px;
   padding-left: 17px;
@@ -39,90 +18,39 @@
   font-weight: 600;
   color: var(--muted);
 }
+.actions { margin-left: auto; gap: 6px; color: var(--muted); }
+.actions > button { justify-content: center; width: 38px; height: 38px; border-radius: 10px; }
+.actions > button:first-of-type { margin-left: 6px; }
+.actions > button:hover { background: var(--bg); }
+.actions button:focus-visible { outline: 3px solid var(--theme-tone); outline-offset: 2px; }
 
-.actions { margin-left: auto; gap: 12px; color: var(--muted); }
-.actions button {
-  height: 36px;
-  gap: 7px;
-  padding-inline: 10px;
-  font-size: 14px;
-  font-weight: 550;
-  border-radius: 10px;
-}
-.actions button:last-child { border: 1px solid var(--border); padding: 0 8px; }
-.actions button:hover, .date > button:enabled:hover, .picker > button:hover { background: var(--bg); }
-
-.heading { justify-content: space-between; margin: 32px 0 24px; gap: 14px; }
-.heading h1 { font-size: 32px; line-height: 1.3; font-weight: 800; gap: 12px; letter-spacing: -.045em; }
-.heading h1 span {
+.badge {
   font-size: 13px;
   font-weight: 650;
-  color: #3567d6;
-  background: #e5edff;
+  color: var(--theme-tone);
+  background: color-mix(in srgb, var(--theme) 14%, var(--surface));
   letter-spacing: -.02em;
   padding: 5px 10px;
   border-radius: 8px;
 }
-.heading h1 span[data-live="true"] { color: #087c57; background: #d5f8ec; }
-.date {
-  padding: 4px;
-  background: var(--surface);
-  border-radius: 13px;
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 3px #1e428108;
-}
-.date > button { border-radius: 9px; justify-content: center; min-width: 34px; height: 34px; font-size: 14px; color: var(--muted); }
-.date > button:disabled { opacity: .35; }
-.picker > button { background: transparent; border: none; }
-.picker > button span { color: var(--text); font-weight: 600; font-size: 15px; }
-.picker > button svg { color: var(--muted); }
-.picker > div { top: calc(100% + 4px); }
+.badge[data-live="true"] { color: #087c57; background: #d5f8ec; }
+:global(.dark) .badge { background: color-mix(in srgb, var(--theme) 40%, var(--surface)); }
+:global(.dark) .badge[data-live="true"] { color: #6ce8bb; background: #143e36; }
 
+@media (max-width: 820px) {
+  .ministry { display: none; }
+}
+/* 휴대폰에서는 제목을 헤더에 올려 명단이 첫 화면에 더 많이 보이게 한다. */
 @media (max-width: 660px) {
   .inner { width: calc(100% - 32px); }
-  .header .inner { height: 58px; }
-  .brand { font-size: 22px; }
-  .brand svg { width: 33px; }
-  .ministry { display: none; }
-  .actions { gap: 4px; }
-  .actions button { font-size: 13px; }
-  .heading { margin: 20px 0 16px; flex-wrap: wrap; }
-  .heading h1 { font-size: 25px; }
-  .heading h1 span { font-size: 12px; }
-  .date { flex: 1 0 auto; justify-content: space-between; }
-  .picker > div { right: 50%; transform: translateX(50%); }
-  .picker > button { padding-inline: 3px; }
-  .picker > button span { font-size: 14px; }
-}
-
-.page[data-view="cards"] {
-  --bg: #f4f7f6;
-  --text: #19352e;
-  --border: #dfe8e4;
-  --muted: #566e66;
-}
-:global(.dark) .page[data-view="cards"] {
-  --bg: #0d1a17;
-  --text: #e6f2ee;
-  --surface: #172924;
-  --border: #2c433d;
-  --muted: #b3cbc4;
-}
-.page[data-view="cards"] .brand path:first-child { stroke: #81d4b3; }
-.page[data-view="cards"] .brand path:last-child { stroke: #09755a; }
-.page[data-view="cards"] h1 span:not([data-live=true]) { background: #d9f4e7; color: #08785e; }
-.views { display: flex; padding: 4px; border-radius: 12px; background: var(--bg); }
-.actions .views button { height: 32px; padding: 0 12px; border: none; border-radius: 9px; }
-.actions .views button[aria-pressed=true] { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px #142b3b21; }
-@media (max-width: 800px) {
-  .actions > button span { display: none; }
-  .actions { gap: 6px; }
-  .actions .views button { padding-inline: 8px; }
-}
-@media (max-width: 430px) {
-  .actions .views button { font-size: 13px; }
-  .actions .views button svg { display: none; }
+  .header .inner { height: 56px; }
+  .brand { display: none; }
   .actions { gap: 2px; }
-  .actions > button { padding-inline: 7px; }
-  .brand { font-size: 19px; gap: 3px; }
+  .actions > button { width: 34px; }
+  .actions > button:first-of-type { margin-left: 2px; }
+  .page h1 { position: absolute; top: 0; left: 16px; height: 56px; gap: 7px; font-size: 20px; }
+  .badge { font-size: 11px; padding: 4px 6px; }
+}
+@media (max-width: 350px) {
+  .badge { display: none; }
 }

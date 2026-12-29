@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { CircleCheck, CircleX, GraduationCap, Presentation, X } from "lucide-react";
 import useAttendanceStore from "@/app/(shared)/(store)/attendanceStore";
 import {
@@ -14,14 +15,14 @@ import {
 import StudentAttendance from "./StudentAttendance";
 import TeacherAttendance, { type Teacher } from "./TeacherAttendance";
 import styles from "./attendance.module.css";
+import simple from "./simple.module.css";
 import cards from "./cards.module.css";
+import type { View } from "./views";
 
 export type { Teacher };
 
 type Group = "student" | "teacher";
 type Mark = "ATTEND" | "LATE";
-
-export type View = "cards" | "list";
 
 interface Props {
   view: View;
@@ -50,7 +51,10 @@ const groups = [
   { type: "teacher", label: "선생님", Icon: Presentation },
 ] as const;
 
-export default function AttendanceBoard(props: Props) {
+const layouts = { simple, cards, list: styles };
+
+export default memo(function AttendanceBoard(props: Props) {
+  const { view, onMarkStudent, onMarkTeacher } = props;
   const [active, setActive] = useState<Group>("student");
   const [queries, setQueries] = useState({ student: "", teacher: "" });
   const [notice, setNotice] = useState<{ message: string; error: boolean } | null>(null);
@@ -72,7 +76,7 @@ export default function AttendanceBoard(props: Props) {
     return () => clearTimeout(timer);
   }, [notice]);
 
-  async function mark(group: Group, name: string, save: (status: Mark) => Promise<unknown>) {
+  const mark = useCallback(async (group: Group, name: string, save: (status: Mark) => Promise<unknown>) => {
     const status = checkInStatus(group, new Date());
     try {
       await save(status);
@@ -80,62 +84,73 @@ export default function AttendanceBoard(props: Props) {
         message: `${name}님의 ${status === "ATTEND" ? "출석" : "지각"}이 기록되었습니다.`,
         error: false,
       });
+      return true;
     } catch (error) {
       const getMessage = group === "student" ? getStudentAttendanceErrorMessage : getTeacherAttendanceErrorMessage;
       setNotice({ message: getMessage(error), error: true });
+      return false;
     }
-  }
+  }, []);
+  // 알림이 뜨고 사라질 때 명단까지 다시 그리지 않도록 함수와 탭을 고정한다.
+  const markStudent = useCallback((student: ClassData["students"][number], classId: number) =>
+    mark("student", student.name, (status) => onMarkStudent(student.id, classId, status)), [mark, onMarkStudent]);
+  const markTeacher = useCallback((teacher: Teacher) =>
+    mark("teacher", teacher.name, (status) => onMarkTeacher(teacher.id, status)), [mark, onMarkTeacher]);
+  const searchStudent = useCallback((student: string) => setQueries((prev) => ({ ...prev, student })), []);
+  const searchTeacher = useCallback((teacher: string) => setQueries((prev) => ({ ...prev, teacher })), []);
 
-  const isCards = props.view === "cards";
-  const tabs = (
-    <div className={isCards ? cards.tabs : styles.tabs} role="group" aria-label="출석 대상">
+  const layout = layouts[view];
+  const tabs = useMemo(() => (
+    <div className={layouts[view].tabs} role="group" aria-label="출석 대상">
       {groups.map(({ type, label, Icon }) => (
         <button key={type} type="button" aria-pressed={active === type} onClick={() => setActive(type)}>
-          <Icon size={19} /> {label}
+          {view === "simple" ? null : <Icon size={19} />} {label}
         </button>
       ))}
     </div>
-  );
+  ), [active, view]);
 
   return (
-    <div className={isCards ? cards.board : styles.board}>
-      {!isCards && tabs}
-      <StudentAttendance
-        cardTabs={isCards && tabs}
-        active={active === "student"}
-        classes={props.classes}
-        loading={props.studentLoading}
-        error={props.studentError}
-        onRetry={props.onRetryStudent}
-        preview={props.preview}
-        query={queries.student}
-        onQuery={(student) => setQueries((prev) => ({ ...prev, student }))}
-        onMark={(student, classId) => mark("student", student.name, (status) =>
-          props.onMarkStudent(student.id, classId, status)
-        )}
-      />
-      <TeacherAttendance
-        cardTabs={isCards && tabs}
-        active={active === "teacher"}
-        teachers={props.teachers}
-        statuses={props.statuses}
-        loading={props.teacherLoading}
-        error={props.teacherError}
-        onRetry={props.onRetryTeacher}
-        preview={props.preview}
-        query={queries.teacher}
-        onQuery={(teacher) => setQueries((prev) => ({ ...prev, teacher }))}
-        onMark={(teacher) => mark("teacher", teacher.name, (status) =>
-          props.onMarkTeacher(teacher.id, status)
-        )}
-      />
-      {notice && (
+    <div className={styles.frame}>
+      <div className={layout.board}>
+        {view === "list" ? tabs : null}
+        <StudentAttendance
+          view={view}
+          tabs={tabs}
+          active={active === "student"}
+          classes={props.classes}
+          loading={props.studentLoading}
+          error={props.studentError}
+          onRetry={props.onRetryStudent}
+          preview={props.preview}
+          query={queries.student}
+          onQuery={searchStudent}
+          onMark={markStudent}
+        />
+        <TeacherAttendance
+          view={view}
+          tabs={tabs}
+          active={active === "teacher"}
+          teachers={props.teachers}
+          statuses={props.statuses}
+          loading={props.teacherLoading}
+          error={props.teacherError}
+          onRetry={props.onRetryTeacher}
+          preview={props.preview}
+          query={queries.teacher}
+          onQuery={searchTeacher}
+          onMark={markTeacher}
+        />
+      </div>
+      {/* 컨테이너 쿼리 안에서는 고정 위치가 화면 기준이 아닐 수 있어 body에 띄운다. */}
+      {notice ? createPortal(
         <div className={styles.notice} role={notice.error ? "alert" : "status"}>
           {notice.error ? <CircleX size={20} color="#ff998d" /> : <CircleCheck size={20} color="#6de6b7" />}
           {notice.message}
           <button type="button" aria-label="알림 닫기" onClick={() => setNotice(null)}><X size={16} /></button>
-        </div>
-      )}
+        </div>,
+        document.body
+      ) : null}
     </div>
   );
-}
+});

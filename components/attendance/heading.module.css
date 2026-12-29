@@ -1,0 +1,26 @@
+.heading, .heading h1, .date, .date > button { display: flex; align-items: center; }
+.heading { justify-content: space-between; margin: 24px 0 16px; gap: 14px; }
+.heading h1 { font-size: 29px; line-height: 1.3; font-weight: 800; gap: 12px; letter-spacing: -.045em; }
+.date {
+  padding: 4px;
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.date > button { border-radius: 9px; justify-content: center; min-width: 36px; height: 36px; font-size: 14px; color: var(--muted); }
+.date > button:disabled { opacity: .35; }
+.picker > button { background: transparent; border: none; }
+.picker > button span { color: var(--text); font-weight: 600; font-size: 15px; }
+.picker > button svg { color: var(--muted); }
+.picker > div { top: calc(100% + 4px); }
+.date > button:enabled:hover, .picker > button:hover { background: var(--bg); }
+.date button:focus-visible { outline: 3px solid var(--theme-tone); outline-offset: 2px; }
+
+@media (max-width: 660px) {
+  .heading { margin: 12px 0 10px; }
+  .date { flex: 1; justify-content: space-between; padding-block: 2px; }
+  .picker > div { right: 50%; transform: translateX(50%); }
+  .picker > button { padding-inline: 3px; }
+  .picker > button span { font-size: 14px; }
+  .date:has(> button:nth-child(4)) .picker > button svg { display: none; }
+}

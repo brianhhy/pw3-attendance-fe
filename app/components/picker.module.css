@@ -1,0 +1,22 @@
+.picker { display: flex; padding: 3px; border-radius: 12px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); }
+.picker button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding-inline: 13px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.picker button:hover { color: var(--text); }
+.picker button[aria-pressed=true] { color: var(--text); background: var(--surface); box-shadow: 0 0 0 1px var(--border), 0 1px 3px #142b3b14; }
+.picker button[aria-pressed=true] svg { color: var(--theme-tone); }
+.picker button:focus-visible { outline: 3px solid var(--theme-tone); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .picker button { padding: 0; width: 36px; }
+  .picker span { display: none; }
+}
