@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useCallback, type ReactNode } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/app/(shared)/(api)/queryKeys";
 import { getTeacherList } from "@/app/(shared)/(api)/teacher";
 import { useAttendanceWebSocket } from "@/app/(shared)/(hooks)/useAttendanceWebSocket";
@@ -16,21 +16,24 @@ import {
   useTeacherAttendanceQuery,
 } from "@/app/(shared)/(hooks)/useTeacherAttendance";
 import useAttendanceStore from "@/app/(shared)/(store)/attendanceStore";
+import { getSchoolYear } from "@/app/(shared)/utils/dateUtil";
 import AttendanceBoard, { type Teacher } from "./AttendanceBoard";
+import type { Mark } from "./rosterData";
 import type { View } from "./views";
 
 const noClasses: ClassData[] = [];
 const noTeachers: Teacher[] = [];
 const noStatuses: TeacherAttendanceStatuses = {};
 
-export default function LiveAttendance({ view }: { view: View }) {
+export default function LiveAttendance({ view, datePicker }: { view: View; datePicker?: ReactNode }) {
   const date = useAttendanceStore((state) => state.selectedDate);
-  const classes = useStudentAttendanceQuery(date);
+  const classes = useStudentAttendanceQuery(date, { keepPrevious: true });
   const teachers = useQuery<Teacher[]>({
-    queryKey: queryKeys.teachersList(),
-    queryFn: getTeacherList,
+    queryKey: queryKeys.teachersList(date),
+    queryFn: () => getTeacherList(date),
+    placeholderData: keepPreviousData,
   });
-  const statuses = useTeacherAttendanceQuery(date);
+  const statuses = useTeacherAttendanceQuery(date, { keepPrevious: true });
   const { mutateAsync: saveStudent } = useMarkStudentAttendance(date);
   const { mutateAsync: saveTeacher } = useMarkTeacherAttendance(date);
   useAttendanceWebSocket(date);
@@ -43,19 +46,23 @@ export default function LiveAttendance({ view }: { view: View }) {
     void refetchTeachers();
     void refetchStatuses();
   }, [refetchTeachers, refetchStatuses]);
-  const markStudent = useCallback((studentId: number, studentClassId: number, status: "ATTEND" | "LATE") =>
-    saveStudent({ studentId, studentClassId, status }), [saveStudent]);
-  const markTeacher = useCallback((teacherId: number, status: "ATTEND" | "LATE") =>
+  const markStudent = useCallback((studentId: number, status: Mark) =>
+    saveStudent({ studentId, status }), [saveStudent]);
+  const markTeacher = useCallback((teacherId: number, status: Mark) =>
     saveTeacher({ teacherId, status }), [saveTeacher]);
 
   return (
     <AttendanceBoard
       view={view}
+      datePicker={datePicker}
       classes={classes.data ?? noClasses}
       teachers={teachers.data ?? noTeachers}
       statuses={statuses.data ?? noStatuses}
+      schoolYear={getSchoolYear(date)}
       studentLoading={classes.isPending}
       teacherLoading={teachers.isPending || statuses.isPending}
+      studentSwitching={classes.isPlaceholderData}
+      teacherSwitching={teachers.isPlaceholderData || statuses.isPlaceholderData}
       studentError={classes.isError}
       teacherError={teachers.isError || statuses.isError}
       onRetryStudent={retryStudent}

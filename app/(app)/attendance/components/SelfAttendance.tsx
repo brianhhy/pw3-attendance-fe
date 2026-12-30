@@ -3,6 +3,7 @@
 import useAttendanceStore from "@/app/(shared)/(store)/attendanceStore";
 import { useEffect, useState, useMemo } from "react";
 import { User, Check, Clock, ArrowLeft, Search } from "lucide-react";
+import { getSchoolYear } from "@/app/(shared)/utils/dateUtil";
 import AttendanceLogModal from "@/app/(shared)/(modal)/AttendanceLogModal";
 import {
   useStudentAttendanceQuery,
@@ -111,26 +112,24 @@ export default function SelfAttendance() {
 
     if (selectedItem.type === "student") {
       let studentId: number | null = null;
-      let studentClassId: number | null = null;
 
       for (const classItem of classData) {
         const student = classItem.students.find(
-          (s) => s.name === selectedItem.name
+          (s) => s.id === selectedItem.id
         );
         if (student) {
           studentId = student.id;
-          studentClassId = student.studentClassId ?? null;
           break;
         }
       }
 
-      if (!studentId || !studentClassId) {
+      if (!studentId) {
         alert("학생 반 정보를 찾을 수 없습니다.");
         return;
       }
 
       markStudent(
-        { studentId, studentClassId, status },
+        { studentId, status },
         {
           onSuccess: () => setIsLogModalOpen(true),
           onError: (error) => alert(getStudentAttendanceErrorMessage(error)),
@@ -159,7 +158,7 @@ export default function SelfAttendance() {
     if (selectedItem.type === "student") {
       for (const classItem of classData) {
         const student = classItem.students.find(
-          (s) => s.name === selectedItem.name
+          (s) => s.id === selectedItem.id
         );
         if (student?.status) return student.status === "attended";
       }
@@ -180,7 +179,7 @@ export default function SelfAttendance() {
         teacherName: c.teacherName,
         students: c.students.map((s) => ({
           studentName: s.name,
-          studentClassId: s.studentClassId,
+          studentId: s.id,
           status: s.status ?? null,
         })),
       })),
@@ -206,10 +205,10 @@ export default function SelfAttendance() {
 
     students.forEach((student) => {
       if (student.name.toLowerCase().includes(query)) {
-        const classes2025 = student.classesByYear?.["2025"];
+        const classes = student.classesByYear?.[getSchoolYear(selectedDate)];
         let description = "학생";
-        if (classes2025 && classes2025.length > 0) {
-          const c = classes2025[0];
+        if (classes && classes.length > 0) {
+          const c = classes[0];
           const schoolTypeName =
             c.schoolType === "MIDDLE"
               ? "중학교"
@@ -243,7 +242,7 @@ export default function SelfAttendance() {
     });
 
     return results.slice(0, 10);
-  }, [searchQuery, students, teachers]);
+  }, [searchQuery, students, teachers, selectedDate]);
 
   const handleSearchResultClick = (result: RecentSearchItem) => {
     setSearchQuery("");
@@ -355,7 +354,7 @@ export default function SelfAttendance() {
                           </span>
                         </div>
                         {result.description && (
-                          <span className="text-sm text-gray-500">
+                          <span className="text-sm text-gray-500 dark:text-gray-400">
                             {result.description}
                           </span>
                         )}
@@ -376,11 +375,11 @@ export default function SelfAttendance() {
                   className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
                 >
                   <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center flex-shrink-0">
-                    <User className="w-6 h-6 text-gray-500" />
+                    <User className="w-6 h-6 text-gray-500 dark:text-gray-400" />
                   </div>
                   <div className="flex-1 flex flex-col items-start">
                     <span className="font-bold text-black">{item.name}</span>
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
                       {item.description}
                     </span>
                   </div>

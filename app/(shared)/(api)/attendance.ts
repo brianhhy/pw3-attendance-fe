@@ -14,8 +14,7 @@ export const getStudentDailyAttendances = async (schoolYear: number, date: strin
 };
 
 export interface AttendanceStudentItem {
-  studentClassId?: number;
-  student_class_id?: number;
+  studentId: number;
   status: string;
 }
 
@@ -24,6 +23,23 @@ export interface AttendanceClassItem {
   class_room_id?: number;
   students: AttendanceStudentItem[];
 }
+
+export interface AttendanceSummary {
+  attendCount: number;
+  lateCount: number;
+  absentCount: number;
+  otherCount: number;
+  uncheckedCount: number;
+  totalCount: number; // 장기 미출석은 빠져 있다.
+  longTermAbsentCount: number;
+  attendanceRate: number; // 지각을 포함한 퍼센트
+}
+
+// 하루의 학생·선생님 출석 집계
+export const getDailySummary = async (date: string): Promise<Record<"students" | "teachers", AttendanceSummary>> => {
+  const response = await axios.get(`${process.env.API_URL}/attendances/summary/daily`, { params: { date } });
+  return response.data;
+};
 
 // 학생 출석 정보 (반별 출석 정보)
 export const getStudentAttendances = async (schoolYear: number, date: string): Promise<AttendanceClassItem[]> => {
@@ -59,12 +75,13 @@ export const markTeacherAttendance = async (teacherId: number, status: "ATTEND" 
     }
 };
 
-// 학생 출석 체크
-export const markStudentAttendance = async (studentClassId: number, date: string, status: "ATTEND" | "LATE" | "ABSENT" | "OTHER") => {
-    const url = `${process.env.API_URL}/attendances/${studentClassId}/${date}`;
+// 학생 출석 체크. studentClassId가 아니라 studentId를 받는다.
+export const markStudentAttendance = async (studentId: number, date: string, schoolYear: number, status: "ATTEND" | "LATE" | "ABSENT" | "OTHER") => {
+    const url = `${process.env.API_URL}/attendances/students/${studentId}/${date}`;
     
     try {
         const response = await axios.put(url, { status }, {
+            params: { schoolYear },
             headers: {
                 'Content-Type': 'application/json'
             }

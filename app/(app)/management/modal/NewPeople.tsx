@@ -24,6 +24,8 @@ import {
 } from "@/app/(shared)/(api)/faceImage"
 import { queryKeys } from "@/app/(shared)/(api)/queryKeys"
 import Alert from "@/app/(shared)/(modal)/Alert"
+import StudentClassChange, { type Room } from "../components/StudentClassChange"
+import TeacherLeaves from "../components/TeacherLeaves"
 import Confirm from "@/app/(shared)/(modal)/Confirm"
 import { formatPhoneNumber } from "@/app/(shared)/utils/modalUtil"
 
@@ -44,6 +46,8 @@ interface PersonData {
   parentPhone?: string | null
   school?: string | null
   teacherType?: string | null
+  registeredAt?: string | null
+  classesByYear?: Record<string, Room[]> | null
   memo?: string | null
   hasFaceImage?: boolean
 }
@@ -96,6 +100,7 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
     parentPhone: "",
     school: "",
     teacherType: "",
+    registeredAt: "",
     memo: "",
   })
   const [alertOpen, setAlertOpen] = useState(false)
@@ -123,16 +128,24 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
     staleTime: 5 * 60 * 1000,
   })
 
+  // 등록일과 삭제는 날짜별 명단과 통계에도 영향을 준다.
+  const refreshPeople = () => {
+    for (const queryKey of [
+      queryKeys.studentsList(), queryKeys.teachersList(), queryKeys.students(), queryKeys.teachers(),
+      ["student-attendance"], ["teacher-attendance"], queryKeys.dailySummary(),
+    ]) void queryClient.invalidateQueries({ queryKey })
+  }
+
   const submitMutation = useMutation({
     mutationFn: async () => {
       let savedPerson: { id?: number | string } | undefined;
 
       if (isStudent) {
-        const payload = { name: formData.name, birth: formData.birth, sex: formData.sex, phone: formData.phone, parentPhone: formData.parentPhone, school: formData.school, memo: formData.memo };
+        const payload = { name: formData.name, birth: formData.birth, sex: formData.sex, phone: formData.phone, parentPhone: formData.parentPhone, school: formData.school, registeredAt: formData.registeredAt, memo: formData.memo };
         if (isEditMode && initialData?.id) savedPerson = await updateStudent(initialData.id, payload);
         else savedPerson = await addNewStudent(payload);
       } else {
-        const payload = { name: formData.name, birth: formData.birth, sex: formData.sex, phone: formData.phone, teacherType: formData.teacherType, memo: formData.memo };
+        const payload = { name: formData.name, birth: formData.birth, sex: formData.sex, phone: formData.phone, teacherType: formData.teacherType, registeredAt: formData.registeredAt, memo: formData.memo };
         if (isEditMode && initialData?.id) savedPerson = await updateTeacher(initialData.id, payload);
         else savedPerson = await addNewTeacher(payload);
       }
@@ -165,10 +178,7 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
       return { savedPersonId, faceImage: null, photoAction: null };
     },
     onSuccess: ({ savedPersonId, faceImage, photoAction }) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.studentsList() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.teachersList() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.students() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.teachers() });
+      refreshPeople();
 
       if (photoAction === "uploaded" && faceImage) {
         queryClient.setQueryData(
@@ -195,10 +205,7 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
     },
     onError: (error: unknown) => {
       if (error instanceof FaceImageSaveError) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.studentsList() });
-        queryClient.invalidateQueries({ queryKey: queryKeys.teachersList() });
-        queryClient.invalidateQueries({ queryKey: queryKeys.students() });
-        queryClient.invalidateQueries({ queryKey: queryKeys.teachers() });
+        refreshPeople();
         if (!isEditMode) onOpenChange(false);
       }
       setAlertType("error");
@@ -214,10 +221,7 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
       else await deleteTeacher(initialData.id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.studentsList() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.teachersList() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.students() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.teachers() });
+      refreshPeople();
       setAlertType("success");
       setAlertMessage(`${isStudent ? "학생" : "선생님"}이 성공적으로 삭제되었습니다.`);
       setAlertOpen(true);
@@ -331,6 +335,7 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
         parentPhone: initialData.parentPhone || "",
         school: initialData.school || "",
         teacherType: type === "teacher" ? formatTeacherType(initialData.teacherType) : "",
+        registeredAt: formatDateForInput(initialData.registeredAt),
         memo: initialData.memo || "",
       })
     } else if (open && !initialData) {
@@ -342,6 +347,7 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
         parentPhone: "",
         school: "",
         teacherType: "",
+        registeredAt: "",
         memo: "",
       })
     }
@@ -546,6 +552,17 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
         )}
 
         <div className="grid gap-2">
+          <Label htmlFor="registeredAt">등록일{isEditMode ? "" : " (비워두면 오늘)"}</Label>
+          <Input
+            id="registeredAt"
+            type="date"
+            value={formData.registeredAt}
+            onChange={(e) => handleChange("registeredAt", e.target.value)}
+            className="border-0 bg-gray-100 dark:bg-gray-800 focus-visible:border-2 focus-visible:border-[#5E99FF] focus-visible:ring-0"
+          />
+        </div>
+
+        <div className="grid gap-2">
           <Label htmlFor="memo">기타</Label>
           <Textarea
             id="memo"
@@ -558,6 +575,11 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
         </div>
       </div>
 
+      {isEditMode && !isStudent ? (
+        <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
+          잠시 쉬는 선생님은 삭제 대신 위쪽의 휴직 처리를 이용해 주세요.
+        </p>
+      ) : null}
       <div className="flex justify-between">
         {isEditMode && (
           <Button
@@ -580,6 +602,11 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
     </form>
   )
 
+  // 반 변경과 휴직은 따로 저장하므로 정보 수정 폼 밖에 둔다.
+  const extra = !open || personId === null ? null
+    : isStudent ? <StudentClassChange key={personId} studentId={personId} classesByYear={initialData?.classesByYear} />
+    : <TeacherLeaves key={personId} teacherId={personId} />
+
   return (
     <>
       {asPanel ? (
@@ -595,6 +622,7 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
               <X className="h-5 w-5" />
             </button>
           </div>
+          {extra}
           {formContent}
         </div>
       ) : (
@@ -608,6 +636,7 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
                   : (isStudent ? "새로운 학생 정보를 입력해주세요." : "새로운 선생님 정보를 입력해주세요.")}
               </DialogDescription>
             </DialogHeader>
+            {extra}
             {formContent}
           </DialogContent>
         </Dialog>

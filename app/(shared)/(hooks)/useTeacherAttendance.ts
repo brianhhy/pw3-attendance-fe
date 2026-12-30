@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getTeacherAttendances,
   markTeacherAttendance,
@@ -39,8 +39,9 @@ const parseTeacherAttendanceResponse = (
   return statuses;
 };
 
-export function useTeacherAttendanceQuery(date: string) {
+export function useTeacherAttendanceQuery(date: string, { keepPrevious = false } = {}) {
   return useQuery({
+    placeholderData: keepPrevious ? keepPreviousData : undefined,
     queryKey: queryKeys.teacherAttendance(date),
     queryFn: async (): Promise<TeacherAttendanceStatuses> => {
       const response = await getTeacherAttendances(date);
@@ -88,6 +89,7 @@ export function useMarkTeacherAttendance(date: string) {
     },
 
     onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.dailySummary(date) });
       queryClient.invalidateQueries({
         queryKey: queryKeys.teacherAttendance(date),
       });

@@ -1,9 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { AlertTriangle } from "lucide-react"
 
 interface ConfirmProps {
   open: boolean
@@ -27,19 +25,7 @@ export default function Confirm({
   const isStudent = type === "student"
   const targetName = isStudent ? "학생" : "선생님"
   const isAssignMode = mode === "assign"
-  const [shouldAnimate, setShouldAnimate] = useState(false)
 
-  useEffect(() => {
-    if (open) {
-      // 모달이 열릴 때 약간의 지연을 두고 애니메이션 트리거
-      const timer = setTimeout(() => {
-        setShouldAnimate(true)
-      }, 10)
-      return () => clearTimeout(timer)
-    } else {
-      setShouldAnimate(false)
-    }
-  }, [open])
   
   const handleConfirm = () => {
     onConfirm()
@@ -61,36 +47,22 @@ export default function Confirm({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`sm:max-w-[440px] border !bg-white shadow-xl rounded-2xl p-0 overflow-hidden transition-all duration-300 ease-out ${
-        isAssignMode ? "border-blue-100" : "border-red-100"
-      } ${
-        shouldAnimate 
-          ? 'opacity-100 scale-100' 
-          : 'opacity-0 scale-95'
-      }`}>
-        {/* Header with Icon */}
-        <div className="px-6 pt-8 pb-6">
-          <div className="flex items-start gap-4">
-            <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center shadow-lg ${
-              isAssignMode ? "bg-blue-500" : "bg-red-500"
-            }`}>
-              <AlertTriangle className="w-6 h-6 text-white" />
-            </div>
-            <div className="flex-1 pt-1">
+      <DialogContent className="content-center sm:max-w-[440px]">
+            <div>
               {isAssignMode ? (
                 <>
-                  <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">
+                  <DialogTitle className="mb-3 text-foreground">
                     반 배정 확인
                   </DialogTitle>
-                  <div className="text-base text-gray-700 leading-relaxed space-y-2">
+                  <div className="text-sm leading-relaxed text-gray-600 dark:text-gray-300 space-y-2">
                     <div>
-                      <span className="font-semibold text-gray-900">{targetName}:</span>{" "}
-                      <span className="text-gray-700">{selectedPerson?.name}</span>
+                      <span className="font-medium text-foreground">{targetName}:</span>{" "}
+                      <span className="text-gray-600 dark:text-gray-300">{selectedPerson?.name}</span>
                     </div>
                     {selectedClass && (
                       <div>
-                        <span className="font-semibold text-gray-900">반:</span>{" "}
-                        <span className="text-gray-700">
+                        <span className="font-medium text-foreground">반:</span>{" "}
+                        <span className="text-gray-600 dark:text-gray-300">
                           {getSchoolTypeName(selectedClass.schoolType)} {selectedClass.grade}학년 {selectedClass.classNumber}반
                         </span>
                       </div>
@@ -99,38 +71,34 @@ export default function Confirm({
                 </>
               ) : (
                 <>
-                  <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">
-                    정말 삭제하시겠습니까?
+                  <DialogTitle className="mb-3 text-foreground">
+                    {targetName} 정보를 삭제할까요?
                   </DialogTitle>
-                  <DialogDescription className="text-base text-gray-700 leading-relaxed">
-                    현재까지 저장된 <span className="font-semibold text-red-600">{targetName || (type === "student" ? "학생" : "선생님")}의 출석 기록</span>이 영구적으로 삭제됩니다.
+                  <DialogDescription className="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+                    {isStudent ? (
+                      <>현재까지 저장된 <span className="font-semibold text-foreground">학생의 출석 기록</span>이 영구적으로 삭제됩니다.</>
+                    ) : (
+                      <><span className="font-semibold text-foreground">오늘부터 선생님 명단에서 빠집니다.</span> 어제까지의 명단과 출석 기록은 그대로 남습니다. 잠시 쉬는 선생님은 휴직 처리를 이용해 주세요.</>
+                    )}
                   </DialogDescription>
                 </>
               )}
             </div>
-          </div>
-        </div>
 
-        {/* Action Buttons */}
-        <DialogFooter className="px-6 py-5 flex flex-row justify-end gap-3">
+        <DialogFooter className="mt-2 flex-row justify-end">
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="px-6 py-2 border-gray-300 text-gray-700 hover:bg-gray-100 hover:border-gray-400 transition-colors"
           >
             취소
           </Button>
           <Button
             type="button"
             onClick={handleConfirm}
-            className={`px-6 py-2 text-white shadow-md hover:shadow-lg transition-all ${
-              isAssignMode 
-                ? "bg-blue-500 hover:bg-blue-600" 
-                : "bg-red-500 hover:bg-red-600"
-            }`}
+            variant={isAssignMode ? "default" : "destructive"}
           >
-            {isAssignMode ? "배정하기" : "삭제하기"}
+            {isAssignMode ? "배정" : "삭제"}
           </Button>
         </DialogFooter>
       </DialogContent>

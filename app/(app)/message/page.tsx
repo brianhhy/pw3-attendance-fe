@@ -18,7 +18,6 @@ interface Recipient {
 
 export default function MessagePage() {
   const { students, getStudents } = useAttendanceStore();
-  const [step, setStep] = useState(1);
   const [target, setTarget] = useState<MessageTarget>(null);
   const [method, setMethod] = useState<MessageMethod>(null);
   const [selectedRecipients, setSelectedRecipients] = useState<number[]>([]);
@@ -61,17 +60,15 @@ export default function MessagePage() {
       });
   }, [students, target]);
 
-  // 메시지 대상(학생/학부모)을 선택하고 수신자 선택 목록을 초기화한 뒤 다음 단계로 이동한다.
+  // 메시지 대상(학생/학부모)을 선택하고 수신자 선택 목록을 초기화한다.
   const handleTargetSelect = (selectedTarget: MessageTarget) => {
     setTarget(selectedTarget);
     setSelectedRecipients([]); // 대상 변경 시 선택 초기화
-    setTimeout(() => setStep(2), 300);
   };
 
-  // 전송 수단(문자/카카오톡)을 선택하고 다음 단계로 이동한다.
+  // 전송 수단(문자/카카오톡)을 선택한다.
   const handleMethodSelect = (selectedMethod: MessageMethod) => {
     setMethod(selectedMethod);
-    setTimeout(() => setStep(3), 300);
   };
 
   // 수신자 ID를 선택/해제 토글한다.
@@ -94,107 +91,74 @@ export default function MessagePage() {
   const handleSend = () => {};
 
   return (
-    <div className="w-full min-h-screen p-6 bg-gradient-to-b from-[#FFFFFF] to-[#ECEDFF]">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* 왼쪽: 단계 1~3 */}
-          <div className="space-y-6">
-            {/* 1단계: 메시지 대상 선택 */}
-            <div
-              className={`transition-all duration-500 ${
-                step >= 1 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-              }`}
-            >
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-full bg-[#2C79FF] text-white flex items-center justify-center font-bold">
-                  1
-                </div>
-                <h2 className="text-2xl font-bold text-gray-800">메시지 대상을 선택해주세요!</h2>
-              </div>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => handleTargetSelect("student")}
-                  className={`px-6 py-3 rounded-full font-semibold transition-all ${
-                    target === "student"
-                      ? "bg-[#2C79FF] text-white"
-                      : "bg-white/60 text-gray-700 hover:bg-white/80"
-                  }`}
-                >
-                  학생
-                </button>
-                <button
-                  onClick={() => handleTargetSelect("parent")}
-                  className={`px-6 py-3 rounded-full font-semibold transition-all ${
-                    target === "parent"
-                      ? "bg-[#2C79FF] text-white"
-                      : "bg-white/60 text-gray-700 hover:bg-white/80"
-                  }`}
-                >
-                  학부모
-                </button>
-              </div>
-            </div>
-
-            {/* 2단계: 메시지 전송 수단 선택 */}
-            <div
-              className={`transition-all duration-500 delay-150 ${
-                step >= 2 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-              }`}
-            >
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-full bg-[#2C79FF] text-white flex items-center justify-center font-bold">
-                  2
-                </div>
-                <h2 className="text-2xl font-bold text-gray-800">메시지 전송 수단을 선택해주세요!</h2>
-              </div>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => handleMethodSelect("message")}
-                  disabled={!target}
-                  className={`px-6 py-3 rounded-full font-semibold transition-all ${
-                    method === "message"
-                      ? "bg-[#2C79FF] text-white"
-                      : "bg-white/60 text-gray-700 hover:bg-white/80 disabled:opacity-50 disabled:cursor-not-allowed"
-                  }`}
-                >
-                  메시지
-                </button>
-                <button
-                  onClick={() => handleMethodSelect("kakao")}
-                  disabled={!target}
-                  className={`px-6 py-3 rounded-full font-semibold transition-all ${
-                    method === "kakao"
-                      ? "bg-[#2C79FF] text-white"
-                      : "bg-white/60 text-gray-700 hover:bg-white/80 disabled:opacity-50 disabled:cursor-not-allowed"
-                  }`}
-                >
-                  카카오톡
-                </button>
-              </div>
-            </div>
-
-            {/* 3단계: 수신자 선택 */}
-            <RecipientSelector
-              step={step}
-              method={method}
-              target={target}
-              recipients={recipients}
-              selectedRecipients={selectedRecipients}
-              onToggleRecipient={toggleRecipient}
-              onToggleAllRecipients={toggleAllRecipients}
-            />
-          </div>
-
-          {/* 오른쪽: 4단계 메시지 작성 */}
-          <MessageComposer
-            step={step}
-            message={message}
+    <div className="mx-auto w-full max-w-7xl p-4 sm:p-6">
+      <h1 className="mb-6 text-2xl font-bold text-foreground">메시지</h1>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="flex flex-col gap-8">
+          <ChoiceStep
+            title="1. 받는 대상"
+            options={[{ value: "student", label: "학생" }, { value: "parent", label: "학부모" }]}
+            value={target}
+            onChange={handleTargetSelect}
+          />
+          <ChoiceStep
+            title="2. 전송 수단"
+            options={[{ value: "message", label: "메시지" }, { value: "kakao", label: "카카오톡" }]}
+            value={method}
+            onChange={handleMethodSelect}
+            disabled={!target}
+          />
+          <RecipientSelector
+            method={method}
+            target={target}
+            recipients={recipients}
             selectedRecipients={selectedRecipients}
-            onMessageChange={setMessage}
-            onSend={handleSend}
+            onToggleRecipient={toggleRecipient}
+            onToggleAllRecipients={toggleAllRecipients}
           />
         </div>
+
+        <MessageComposer
+          message={message}
+          selectedRecipients={selectedRecipients}
+          onMessageChange={setMessage}
+          onSend={handleSend}
+        />
       </div>
     </div>
+  );
+}
+
+interface ChoiceStepProps<T extends string> {
+  title: string;
+  options: { value: T; label: string }[];
+  value: T | null;
+  onChange: (value: T) => void;
+  disabled?: boolean;
+}
+
+function ChoiceStep<T extends string>({ title, options, value, onChange, disabled }: ChoiceStepProps<T>) {
+  return (
+    <section>
+      <h2 className="mb-3 font-semibold text-foreground">{title}</h2>
+      <div className="flex gap-2">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={value === option.value}
+            disabled={disabled}
+            onClick={() => onChange(option.value)}
+            className={`h-10 rounded-lg border px-5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 ${
+              value === option.value
+                ? "border-brand bg-brand-soft text-brand-text"
+                : "border-gray-200 bg-white text-gray-600 enabled:hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:enabled:hover:bg-gray-800"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }

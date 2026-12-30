@@ -6,10 +6,10 @@ import {
   ChevronDown, GraduationCap, LoaderCircle, Presentation,
   Search, SearchX, X,
 } from "lucide-react";
-import CardRoster, { CardRail } from "./CardRoster";
+import CardRoster, { CardFilter } from "./CardRoster";
 import ListRoster from "./ListRoster";
 import SimpleRoster from "./SimpleRoster";
-import { grouped, matchesName, summary, type Section } from "./rosterData";
+import { grouped, matchesName, summary, tabName, type Section } from "./rosterData";
 import type { View } from "./views";
 import styles from "./attendance.module.css";
 import cards from "./cards.module.css";
@@ -27,6 +27,7 @@ export interface PanelProps {
   query: string;
   onQuery: (query: string) => void;
   loading?: boolean;
+  switching?: boolean;
   error?: boolean;
   onRetry?: () => void;
   preview?: boolean;
@@ -38,7 +39,7 @@ interface RosterProps extends PanelProps {
 }
 
 export default function Roster({
-  type, active, sections, query, onQuery, loading, error, onRetry, view, tabs, preview,
+  type, active, sections, query, onQuery, loading, switching, error, onRetry, view, tabs, preview,
 }: RosterProps) {
   const [unchecked, setUnchecked] = useState(false);
   const [selection, setSelection] = useState("");
@@ -50,21 +51,27 @@ export default function Roster({
   const label = student ? "학생" : "선생님";
 
   const totals = useMemo(
-    () => summary(sections.flatMap((section) => section.people.map(({ status }) => status))),
+    () => summary(sections.flatMap(({ people }) => people)),
     [sections]
   );
   const groups = useMemo(() => grouped(sections, student), [sections, student]);
   const selected = view === "list" ? undefined : groups.find(({ title }) => title === selection);
+  // 카드형은 학년으로 고르므로 여러 반이 함께 잡힌다.
+  const picked = useMemo(() => {
+    if (view !== "cards") return selected && [selected];
+    const matched = groups.filter((section) => tabName(section) === selection);
+    return matched.length ? matched : undefined;
+  }, [groups, selected, selection, view]);
   const filtered = useMemo(() => {
     const filtering = unchecked || term !== "";
-    return (selected ? [selected] : sections).flatMap((section) => {
+    return (picked ?? sections).flatMap((section) => {
       const people = filtering
         ? section.people.filter(({ name, status }) => (!unchecked || !status) && matchesName(name, term))
         : section.people;
       if (!people.length && (filtering || view === "simple")) return [];
-      return { ...section, people, totals: summary(section.people.map(({ status }) => status)) };
+      return { ...section, people, totals: summary(section.people) };
     });
-  }, [sections, selected, term, unchecked, view]);
+  }, [sections, picked, term, unchecked, view]);
 
   useEffect(() => { list.current?.scrollTo({ top: 0 }); }, [term, unchecked, selection]);
 
@@ -120,15 +127,17 @@ export default function Roster({
     <div className={styles.empty} role="status">
       <SearchX size={30} />
       {term ? "검색 결과가 없습니다." : unchecked ? "모두 체크했습니다." : student ? "등록된 반이 없습니다." : "등록된 선생님이 없습니다."}
-      {term || unchecked || selected ? (
+      {term || unchecked || picked ? (
         <button type="button" onClick={() => { onQuery(""); setUnchecked(false); setSelection(""); }}>전체 보기</button>
       ) : null}
     </div>
   );
   const body = { type, preview, sections: filtered };
+  // 다른 날짜를 불러오는 동안 이전 명단을 남겨 스크롤을 지키되, 잘못 체크하지 않게 잠근다.
+  const locked = { inert: switching, "aria-busy": switching, className: styles.roster };
 
   if (view === "simple") {
-    const counts = selected ? summary(selected.people.map(({ status }) => status)) : totals;
+    const counts = selected ? summary(selected.people) : totals;
     return (
       <section aria-label={`${label} 출석`}>
         <div className={simple.top}>
@@ -143,23 +152,21 @@ export default function Roster({
           ) : null}
         </div>
         {toolbar}
-        {message ?? <SimpleRoster {...body} />}
+        <div {...locked}>{message ?? <SimpleRoster {...body} />}</div>
       </section>
     );
   }
 
   if (view === "cards") {
     return (
-      <>
-        <CardRail type={type} tabs={tabs} totals={totals} groups={groups}
-          selected={selected?.title ?? ""} onSelect={setSelection} />
-        <section aria-label={`${label} 출석`} className={cards.content}>
-          {toolbar}
-          <div className={cards.results} ref={list}>
-            {message ?? <CardRoster {...body} />}
-          </div>
-        </section>
-      </>
+      <section aria-label={`${label} 출석`}>
+        <div className={cards.controls}>{tabs}{toolbar}</div>
+        {ready ? (
+          <CardFilter type={type} totals={totals} groups={groups}
+            selected={picked ? selection : ""} onSelect={setSelection} />
+        ) : null}
+        <div {...locked}>{message ?? <CardRoster {...body} />}</div>
+      </section>
     );
   }
 
@@ -193,7 +200,7 @@ export default function Roster({
       </header>
       {toolbar}
       <div className={styles.list} ref={list}>
-        {message ?? <ListRoster {...body} />}
+        <div {...locked}>{message ?? <ListRoster {...body} />}</div>
       </div>
     </section>
   );

@@ -3,63 +3,107 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* 색은 여기 한 곳에서 정한다. 출석 화면(components/attendance/theme.module.css)과 같은 값이다. */
 :root {
   --background: 0 0% 100%;
-  --foreground: 0 0% 3.9%;
+  --foreground: 221 43% 16%;
   --card: 0 0% 100%;
-  --card-foreground: 0 0% 3.9%;
+  --card-foreground: 221 43% 16%;
   --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 3.9%;
-  --primary: 0 0% 9%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 0 0% 96.1%;
-  --secondary-foreground: 0 0% 9%;
-  --muted: 0 0% 96.1%;
-  --muted-foreground: 0 0% 45.1%;
-  --accent: 0 0% 96.1%;
-  --accent-foreground: 0 0% 9%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 89.8%;
-  --input: 0 0% 89.8%;
-  --ring: 0 0% 3.9%;
+  --popover-foreground: 221 43% 16%;
+  --primary: 218 100% 59%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 218 31% 95%;
+  --secondary-foreground: 221 43% 16%;
+  --muted: 218 31% 95%;
+  --muted-foreground: 217 19% 41%;
+  --accent: 218 31% 95%;
+  --accent-foreground: 221 43% 16%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 217 30% 92%;
+  --input: 217 28% 84%;
+  --ring: 218 100% 59%;
   --radius: 0.5rem;
+  --page: #f5f7fb;
+  --brand-soft: #e5efff;
+  --brand-text: #1c5fdc;
+}
+
+@theme {
+  --color-gray-50: #f5f7fb;
+  --color-gray-100: #eef1f6;
+  --color-gray-200: #e3e8f0;
+  --color-gray-300: #ccd4e0;
+  --color-gray-400: #9aa7bc;
+  --color-gray-500: #5f6d84;
+  --color-gray-600: #55647c;
+  --color-gray-700: #303b50;
+  --color-gray-800: #222c3e;
+  --color-gray-900: #171f2e;
+  --color-gray-950: #0e1522;
 }
 
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
-  --font-sans: var(--font-gmarket-sans);
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-page: var(--page);
+  --color-brand: #2c79ff;
+  --color-brand-strong: #1c5fdc;
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+  --font-sans: var(--font-pretendard), -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-hakgyoansim: var(--font-hakgyoansim);
 }
 
 .dark {
-  --background: 0 0% 3.9%;
-  --foreground: 0 0% 98%;
-  --card: 0 0% 3.9%;
-  --card-foreground: 0 0% 98%;
-  --popover: 0 0% 3.9%;
-  --popover-foreground: 0 0% 98%;
-  --primary: 0 0% 98%;
-  --primary-foreground: 0 0% 9%;
-  --secondary: 0 0% 14.9%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 0 0% 14.9%;
-  --muted-foreground: 0 0% 63.9%;
-  --accent: 0 0% 14.9%;
-  --accent-foreground: 0 0% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 14.9%;
-  --input: 0 0% 14.9%;
-  --ring: 0 0% 83.1%;
+  color-scheme: dark;
+  --background: 219 33% 14%;
+  --foreground: 223 100% 97%;
+  --card: 219 33% 14%;
+  --card-foreground: 223 100% 97%;
+  --popover: 219 29% 19%;
+  --popover-foreground: 223 100% 97%;
+  --secondary: 219 29% 19%;
+  --secondary-foreground: 223 100% 97%;
+  --muted: 219 29% 19%;
+  --muted-foreground: 218 29% 77%;
+  --accent: 219 29% 19%;
+  --accent-foreground: 223 100% 97%;
+  --destructive: 2 72% 55%;
+  --border: 219 25% 25%;
+  --input: 219 22% 33%;
+  --page: #0e1522;
+  --brand-soft: #213967;
+  --brand-text: #a1c4ff;
+}
+
+@layer base {
+  /* 색을 따로 적지 않은 테두리가 글자색(검정)으로 그려지지 않게 한다. */
+  *, ::before, ::after { border-color: hsl(var(--border)); }
 }
 
 body {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: var(--font-gmarket-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-pretendard), -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
 /* View Transition API가 지원되는 브라우저에서는 그라데이션과 이미지까지 함께 교차 전환한다. */
@@ -119,10 +163,6 @@ textarea:-webkit-autofill:active {
   -webkit-text-fill-color: #f3f4f6 !important;
   color: #f3f4f6 !important;
   caret-color: #f3f4f6;
-}
-
-.font-hakgyoansim {
-  font-family: var(--font-hakgyoansim), sans-serif;
 }
 
 /* 관리 페이지 스크롤 영역의 스크롤바 배경(트랙)을 투명하게 만든다. */
@@ -278,21 +318,6 @@ textarea:-webkit-autofill:active {
   animation: slideDown 0.3s ease-out forwards;
 }
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.4s ease-out forwards;
-}
-
 @keyframes spin {
   from {
     transform: rotate(0deg);
@@ -304,16 +329,6 @@ textarea:-webkit-autofill:active {
 
 .animate-spin-slow {
   animation: spin 1.5s linear infinite;
-}
-
-.wave-text {
-  display: inline-flex;
-  gap: 0;
-}
-
-.wave-text span {
-  display: inline-block;
-  will-change: transform, color;
 }
 
 /* 타이핑 애니메이션 */
@@ -342,7 +357,6 @@ textarea:-webkit-autofill:active {
   margin-left: 1px;
   border-radius: 2px;
   animation: typingCursorBlink 0.9s step-end infinite;
-  box-shadow: 0 0 6px rgba(44, 121, 255, 0.5);
 }
 
 .monthly-report-markdown {
@@ -354,7 +368,7 @@ textarea:-webkit-autofill:active {
   font-size: 1.875rem;
   line-height: 2.25rem;
   font-weight: 700;
-  color: #111827;
+  color: #17223a;
 }
 
 .monthly-report-markdown h2 {
@@ -363,7 +377,7 @@ textarea:-webkit-autofill:active {
   font-size: 1.5rem;
   line-height: 2rem;
   font-weight: 700;
-  color: #111827;
+  color: #17223a;
 }
 
 .monthly-report-markdown h3 {
@@ -372,14 +386,14 @@ textarea:-webkit-autofill:active {
   font-size: 1.25rem;
   line-height: 1.75rem;
   font-weight: 700;
-  color: #111827;
+  color: #17223a;
 }
 
 .monthly-report-markdown p {
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
   line-height: 1.75rem;
-  color: #374151;
+  color: #303b50;
 }
 
 .monthly-report-markdown ul,
@@ -404,29 +418,29 @@ textarea:-webkit-autofill:active {
 
 .monthly-report-markdown strong {
   font-weight: 700;
-  color: #030712;
+  color: #17223a;
 }
 
 .monthly-report-markdown em {
-  font-style: italic;
-  color: #374151;
+  font-style: normal;
+  color: #303b50;
 }
 
 .monthly-report-markdown blockquote {
   margin-top: 1rem;
   margin-bottom: 1rem;
-  border-left: 4px solid #2C79FF;
-  background: #F7F8FF;
+  border-left: 2px solid #2C79FF;
+  background: #f5f7fb;
   padding: 0.75rem 1rem;
-  color: #374151;
+  color: #303b50;
 }
 
 .monthly-report-markdown code {
   border-radius: 0.25rem;
-  background: #F3F4F6;
+  background: #eef1f6;
   padding: 0.125rem 0.375rem;
   font-size: 0.875rem;
-  color: #111827;
+  color: #17223a;
 }
 
 .monthly-report-markdown table {
@@ -439,16 +453,16 @@ textarea:-webkit-autofill:active {
 }
 
 .monthly-report-markdown th {
-  border: 1px solid #D8DDF0;
-  background: #F7F8FF;
+  border: 1px solid #e3e8f0;
+  background: #f5f7fb;
   padding: 0.5rem 0.75rem;
   text-align: left;
   font-weight: 700;
-  color: #111827;
+  color: #17223a;
 }
 
 .monthly-report-markdown td {
-  border: 1px solid #E6EAF7;
+  border: 1px solid #e3e8f0;
   padding: 0.5rem 0.75rem;
   color: #374151;
 }
@@ -481,28 +495,13 @@ textarea:-webkit-autofill:active {
 }
 
 .dark .monthly-report-markdown th {
-  border-color: #374151;
+  border-color: #303b50;
   background: rgba(44, 121, 255, 0.12);
   color: #f3f4f6;
 }
 
 .dark .monthly-report-markdown td {
-  border-color: #374151;
-}
-
-@keyframes birthdayTickerIn {
-  from {
-    opacity: 0;
-    transform: translateY(100%);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-birthday-ticker {
-  animation: birthdayTickerIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  border-color: #303b50;
 }
 
 /* MagicBento (dashboard cards) */
@@ -551,16 +550,4 @@ textarea:-webkit-autofill:active {
   border-radius: 50%;
   pointer-events: none;
   z-index: 100;
-}
-
-.global-spotlight {
-  mix-blend-mode: screen;
-  will-change: transform, opacity;
-  z-index: 200 !important;
-  pointer-events: none;
-}
-
-.bento-section {
-  position: relative;
-  height: 100%;
 }

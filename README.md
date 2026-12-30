@@ -1,4 +1,4 @@
-# PW3 출석 관리 시스템 (pw3-attendance-fe)
+# ChurchMate 출석 관리 시스템 (pw3-attendance-fe)
 
 서빙고 파워웨이브 3부를 위한 출석 관리 웹 애플리케이션입니다. 학생, 교사, 학부모의 출석을 효율적으로 관리하고 통계를 제공합니다.
 
@@ -64,7 +64,7 @@ pw3-attendance-fe/
 ├── components/ui/                 # shadcn/ui 컴포넌트
 ├── lib/utils.ts                   # 공통 유틸
 └── public/
-    ├── fonts/                     # 커스텀 폰트 (GMarket Sans, 학교안심)
+    ├── fonts/                     # 커스텀 폰트 (Pretendard)
     └── images/                    # 로고 등 정적 이미지
 ```
 
@@ -76,7 +76,6 @@ pw3-attendance-fe/
 |------|--------|------|
 | `/` | 출석 체크 | 학생/교사 출석 현황 조회 및 마킹 |
 | `/management/people` | 인원 관리 | 학생·교사 정보 등록 및 수정 |
-| `/management/attendance` | 출석 관리 | 날짜별 출석 기록 조회·내보내기 |
 | `/statistics` | 통계 | 출석률 차트 및 분석 |
 | `/message` | 메시지 | SMS/카카오 메시지 발송 |
 | `/parent-attendance` | 참관 출석 | 학부모 참관 수업 출석 (이벤트 활성 시) |

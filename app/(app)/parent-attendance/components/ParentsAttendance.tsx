@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import { getStudentClassesByYear, type StudentClassItem, type StudentClassStudentItem } from "../../../(shared)/(api)/student";
 import { markParentAttendance } from "../../../(shared)/(api)/attendance";
 import useAttendanceStore from "../../../(shared)/(store)/attendanceStore";
-import { getAttendanceSunday } from "../../../(shared)/utils/dateUtil";
+import { getAttendanceSunday, getSchoolYear } from "../../../(shared)/utils/dateUtil";
 import Alert from "../../../(shared)/(modal)/Alert";
 import Search from "../../../(shared)/(components)/Search";
 
@@ -27,13 +27,20 @@ interface ClassGroup {
     students: StudentRow[];
 }
 
+const PARENTS = [
+    { type: "MOTHER", field: "motherStatus", label: "어머니" },
+    { type: "FATHER", field: "fatherStatus", label: "아버지" },
+] as const;
+
+const presentCount = (group: ClassGroup) =>
+    group.students.reduce((sum, s) => sum + PARENTS.filter(({ field }) => s[field] === "ATTEND").length, 0);
+
 export default function ParentsAttendance() {
     const sunday = getAttendanceSunday();
 
     const { parentAttendances, getAttendances } = useAttendanceStore();
     const [baseStudents, setBaseStudents] = useState<Omit<StudentRow, "motherStatus" | "fatherStatus">[]>([]);
     const [overrides, setOverrides] = useState<Map<number, { motherStatus: ParentStatus; fatherStatus: ParentStatus }>>(new Map());
-    const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [search, setSearch] = useState("");
     const [isLoading, setIsLoading] = useState(true);
     const [alertOpen, setAlertOpen] = useState(false);
@@ -46,7 +53,7 @@ export default function ParentsAttendance() {
                 setIsLoading(true);
                 const schoolTypePriority = (t: string) =>
                     t === "ELEMENTARY" ? 0 : t === "MIDDLE" ? 1 : t === "HIGH" ? 2 : 3;
-                const classesData = (await getStudentClassesByYear(2026)).sort((a, b) => {
+                const classesData = (await getStudentClassesByYear(getSchoolYear(sunday), sunday)).sort((a, b) => {
                     const typeDiff = schoolTypePriority(a.schoolType) - schoolTypePriority(b.schoolType);
                     if (typeDiff !== 0) return typeDiff;
                     const gradeDiff = a.grade - b.grade;
@@ -140,66 +147,50 @@ export default function ParentsAttendance() {
     };
 
     return (
-        <div className="w-full flex flex-col p-4">
-            <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-semibold">부모님 출석체크</h2>
-                <Search
-                    isOpen={isSearchOpen}
-                    searchQuery={search}
-                    onToggle={() => setIsSearchOpen(!isSearchOpen)}
-                    onSearchChange={setSearch}
-                />
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <h1 className="text-2xl font-bold text-foreground">부모님 출석 체크</h1>
+                <Search searchQuery={search} onSearchChange={setSearch} />
             </div>
             {isLoading ? (
-                <div className="py-8 text-center text-gray-500 text-sm">로딩 중...</div>
+                <p role="status" className="py-16 text-center text-sm text-gray-500 dark:text-gray-400">명단을 불러오고 있습니다.</p>
             ) : filteredGroups.length === 0 ? (
-                <div className="py-8 text-center text-gray-500 text-sm">학생이 없습니다.</div>
+                <p className="py-16 text-center text-sm text-gray-500 dark:text-gray-400">{search ? "검색 결과가 없습니다" : "학생이 없습니다"}</p>
             ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 2xl:grid-cols-3">
                     {filteredGroups.map((group) => (
-                        <div key={group.classRoomId} className="flex flex-col gap-3 bg-[rgba(245,247,255,0.6)] backdrop-blur-[16px] border border-[rgba(200,210,255,0.4)] rounded-xl p-4">
-                            <h3 className="text-base font-semibold text-gray-700">{group.className}</h3>
-                            <div className="grid grid-cols-2 xl:grid-cols-3 gap-3">
-                                {group.students.map((student) => (
-                                    <div
-                                        key={student.studentId}
-                                        className="bg-[rgba(236,237,255,0.55)] backdrop-blur-[14px] border border-[rgba(180,180,255,0.35)] rounded-lg shadow-sm p-4"
-                                    >
-                                        <h3 className="font-semibold text-sm text-gray-800 mb-3 truncate">
-                                            {student.name}
-                                        </h3>
-                                        <div className="flex flex-col gap-2">
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-xs text-gray-500">어머니</span>
-                                                <button
-                                                    onClick={() => handleAttend(student.studentId, "MOTHER", student.motherStatus)}
-                                                    className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-80 ${
-                                                        student.motherStatus === "ATTEND"
-                                                            ? "bg-[#9EFC9B] text-[#00CB18]"
-                                                            : "bg-[#d9d9d9] text-[#697077]"
-                                                    }`}
-                                                >
-                                                    출석
-                                                </button>
-                                            </div>
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-xs text-gray-500">아버지</span>
-                                                <button
-                                                    onClick={() => handleAttend(student.studentId, "FATHER", student.fatherStatus)}
-                                                    className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-80 ${
-                                                        student.fatherStatus === "ATTEND"
-                                                            ? "bg-[#9EFC9B] text-[#00CB18]"
-                                                            : "bg-[#d9d9d9] text-[#697077]"
-                                                    }`}
-                                                >
-                                                    출석
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
+                        <section key={group.classRoomId} className="rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900 p-4">
+                            <div className="flex items-baseline justify-between pb-2">
+                                <h2 className="font-semibold text-foreground">{group.className}</h2>
+                                <span className="text-sm tabular-nums text-gray-500 dark:text-gray-400">{presentCount(group)}/{group.students.length * 2}명</span>
                             </div>
-                        </div>
+                            <ul className="divide-y divide-gray-200 border-t border-gray-200 dark:divide-gray-700 dark:border-gray-700">
+                                {group.students.map((student) => (
+                                    <li key={student.studentId} className="flex min-h-14 items-center gap-2">
+                                        <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{student.name}</span>
+                                        {PARENTS.map(({ type, field, label }) => {
+                                            const present = student[field] === "ATTEND";
+                                            return (
+                                                <button
+                                                    key={type}
+                                                    type="button"
+                                                    aria-pressed={present}
+                                                    aria-label={`${student.name} ${label} 출석`}
+                                                    onClick={() => handleAttend(student.studentId, type, student[field])}
+                                                    className={`h-9 w-20 rounded-lg border text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand ${
+                                                        present
+                                                            ? "border-brand bg-brand-soft text-brand-text"
+                                                            : "border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-800"
+                                                    }`}
+                                                >
+                                                    {label}
+                                                </button>
+                                            );
+                                        })}
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
                     ))}
                 </div>
             )}

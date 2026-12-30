@@ -1,17 +1,18 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import {
   getStudentAttendances,
   markStudentAttendance,
   type AttendanceClassItem,
-  type AttendanceStudentItem,
 } from "../(api)/attendance";
 import {
   getStudentClassesByYear,
+  type AttendanceHistory,
   type StudentClassItem,
   type StudentClassStudentItem,
 } from "../(api)/student";
 import { queryKeys } from "../(api)/queryKeys";
+import { getSchoolYear } from "../utils/dateUtil";
 
 export interface ClassData {
   id?: number;
@@ -23,9 +24,8 @@ export interface ClassData {
   students: Array<{
     id: number;
     name: string;
-    studentClassId?: number;
     status?: "attended" | "late" | "absent" | "other";
-  }>;
+  } & AttendanceHistory>;
 }
 
 type AttendanceStatus = "attended" | "late" | "absent" | "other";
@@ -39,24 +39,9 @@ const mapStatus = (status: string): AttendanceStatus | undefined => {
   return undefined;
 };
 
-const buildAttendanceMap = (attendanceResponse: AttendanceClassItem[]) => {
-  const map: { [classRoomId: number]: { [studentClassId: number]: string } } =
-    {};
-  attendanceResponse.forEach((classItem) => {
-    const classRoomId = classItem.classRoomId ?? classItem.class_room_id;
-    if (classRoomId != null && classItem.students) {
-      map[classRoomId] = {};
-      classItem.students.forEach((student: AttendanceStudentItem) => {
-        const studentClassId =
-          student.studentClassId ?? student.student_class_id;
-        if (studentClassId != null && student.status) {
-          map[classRoomId][studentClassId] = student.status;
-        }
-      });
-    }
-  });
-  return map;
-};
+const buildStatusMap = (classes: AttendanceClassItem[]) =>
+  new Map(classes.flatMap(({ students }) =>
+    (students ?? []).map(({ studentId, status }) => [studentId, status] as const)));
 
 const getSchoolTypePriority = (schoolType: string) => {
   if (schoolType === "MIDDLE") return 1;
@@ -65,29 +50,32 @@ const getSchoolTypePriority = (schoolType: string) => {
   return 4;
 };
 
-export function useStudentAttendanceQuery(date: string) {
+// keepPrevious: 새 날짜를 불러오는 동안 이전 날짜 명단을 남겨둔다. isPlaceholderData로 구분한다.
+export function useStudentAttendanceQuery(date: string, { keepPrevious = false } = {}) {
   return useQuery({
+    placeholderData: keepPrevious ? keepPreviousData : undefined,
     queryKey: queryKeys.studentAttendance(date),
     queryFn: async (): Promise<ClassData[]> => {
+      const schoolYear = getSchoolYear(date);
       const [classResponse, attendanceResponse] = await Promise.all([
-        getStudentClassesByYear(2026),
-        getStudentAttendances(2026, date),
+        getStudentClassesByYear(schoolYear, date),
+        getStudentAttendances(schoolYear, date),
       ]);
 
-      const attendanceMap = buildAttendanceMap(attendanceResponse);
+      const statuses = buildStatusMap(attendanceResponse);
 
       const transformed = classResponse.map((classItem: StudentClassItem) => {
-        const classRoomId = classItem.classRoomId;
-        const classAttendance = attendanceMap[classRoomId] ?? {};
-
         const students =
           classItem.students?.map((student: StudentClassStudentItem) => {
-            const status = classAttendance[student.id];
+            const status = statuses.get(student.studentId);
             return {
               id: student.studentId,
               name: student.studentName,
-              studentClassId: student.id,
               status: status ? mapStatus(status) : undefined,
+              longTermAbsent: student.longTermAbsent,
+              lastAttendedDate: student.lastAttendedDate,
+              attendanceStreak: student.attendanceStreak,
+              lateStreak: student.lateStreak,
             };
           }) ?? [];
 
@@ -120,15 +108,14 @@ export function useMarkStudentAttendance(date: string) {
 
   return useMutation({
     mutationFn: ({
-      studentClassId,
+      studentId,
       status,
     }: {
       studentId: number;
-      studentClassId: number;
       status: "ATTEND" | "LATE" | "ABSENT" | "OTHER";
-    }) => markStudentAttendance(studentClassId, date, status),
+    }) => markStudentAttendance(studentId, date, getSchoolYear(date), status),
 
-    onMutate: async ({ studentId, studentClassId, status }) => {
+    onMutate: async ({ studentId, status }) => {
       await queryClient.cancelQueries({
         queryKey: queryKeys.studentAttendance(date),
       });
@@ -145,8 +132,7 @@ export function useMarkStudentAttendance(date: string) {
           old?.map((classItem) => ({
             ...classItem,
             students: classItem.students.map((student) =>
-              student.id === studentId &&
-              student.studentClassId === studentClassId
+              student.id === studentId
                 ? { ...student, status: mappedStatus }
                 : student
             ),
@@ -166,6 +152,7 @@ export function useMarkStudentAttendance(date: string) {
     },
 
     onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.dailySummary(date) });
       queryClient.invalidateQueries({
         queryKey: queryKeys.studentAttendance(date),
       });
@@ -175,6 +162,9 @@ export function useMarkStudentAttendance(date: string) {
 
 export const getStudentAttendanceErrorMessage = (error: unknown): string => {
   if (axios.isAxiosError(error)) {
+    if (error.response?.data?.code === "STUDENT_CLASS_NOT_FOUND") {
+      return "이 학년도에 배정된 반이 없는 학생입니다.";
+    }
     if (error.response?.status === 400) {
       const serverMessage =
         error.response?.data?.message ||

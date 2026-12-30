@@ -2,13 +2,13 @@
 
 import { Calendar, Phone, Building2, Tag, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { getTeacherList } from "../../../(shared)/(api)/teacher"
 import { queryKeys } from "../../../(shared)/(api)/queryKeys"
+import { leaveLabel } from "./leaveLabel"
 import NewPeople from "../modal/NewPeople"
-import Search from "../../../(shared)/(components)/Search"
-import useAttendanceStore from "../../../(shared)/(store)/attendanceStore"
+import Search from "./CollapsibleSearch"
 
 const formatDate = (dateString: string | null): string => {
   if (!dateString) return "-";
@@ -23,22 +23,14 @@ interface TeacherManagementProps {
 
 export default function TeacherManagement({ onSelect, selectedId }: TeacherManagementProps = {}) {
   const queryClient = useQueryClient();
-  const { headerSearch, setHeaderSearch } = useAttendanceStore();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-
-  useEffect(() => {
-    if (headerSearch?.type === "teacher") {
-      setSearchQuery(headerSearch.query);
-      setHeaderSearch(null);
-    }
-  }, [headerSearch]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<any>(null);
 
   const { data: teachers = [], isPending } = useQuery({
     queryKey: queryKeys.teachers(),
-    queryFn: getTeacherList,
+    queryFn: () => getTeacherList(),
   });
 
   const filteredTeachers = teachers.filter((teacher: any) => {
@@ -134,6 +126,11 @@ export default function TeacherManagement({ onSelect, selectedId }: TeacherManag
               {filters.map((filter) => (
                 <div key={filter.key} className="text-xs truncate text-gray-700 dark:text-gray-300">
                   {getTeacherValue(teacher, filter.key)}
+                  {filter.key === "name" && teacher.currentLeave ? (
+                    <span className="mt-0.5 block w-fit max-w-full whitespace-normal rounded bg-amber-100 dark:bg-amber-900/40 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 dark:text-amber-200">
+                      {leaveLabel(teacher.currentLeave)}
+                    </span>
+                  ) : null}
                 </div>
               ))}
             </div>

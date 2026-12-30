@@ -78,9 +78,9 @@ export default function MonthlyRegisteredStudents() {
   }, [buckets, month]);
 
   return (
-    <div className="w-full h-full rounded-2xl border border-blue-100/70 dark:border-gray-700/60 bg-white/70 dark:bg-gray-900/60 backdrop-blur-xl p-4 sm:p-6 flex flex-col">
+    <div className="w-full h-full min-w-0 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:p-6 flex flex-col">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-50">신규 등록 학생</h2>
+        <h2 className="font-semibold text-foreground">신규 등록 학생</h2>
 
         <select
           value={toYearMonthValue(monthDate)}
@@ -88,7 +88,7 @@ export default function MonthlyRegisteredStudents() {
             const next = fromYearMonthValue(e.target.value);
             if (next) setMonthDate(next);
           }}
-          className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm font-medium text-gray-700 outline-none focus:border-[#2C79FF] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+          className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm font-medium text-gray-700 outline-none focus:border-brand dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
         >
           {yearMonthOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -98,8 +98,8 @@ export default function MonthlyRegisteredStudents() {
         </select>
       </div>
 
-      <div className="min-h-[260px] flex-1 overflow-hidden rounded-xl border border-gray-100 dark:border-gray-700/50">
-        <div className="hidden gap-2 border-b border-gray-100 bg-gray-50/80 px-4 py-2 text-xs font-semibold text-gray-500 dark:border-gray-700/50 dark:bg-gray-800/60 dark:text-gray-400 sm:grid sm:grid-cols-[48px_1fr_120px_1fr]">
+      <div className="min-h-[260px] flex-1 overflow-hidden">
+        <div className="hidden gap-2 border-b border-gray-200 px-1 py-2 text-xs font-medium text-gray-500 dark:border-gray-700 dark:text-gray-400 sm:grid sm:grid-cols-[40px_1fr_96px_1fr]">
           <div>번호</div>
           <div>이름</div>
           <div>생년월일</div>
@@ -108,30 +108,30 @@ export default function MonthlyRegisteredStudents() {
 
         <div className="scrollbar-transparent-track max-h-[260px] overflow-y-auto">
           {isLoading ? (
-            <div className="flex h-40 items-center justify-center text-sm text-gray-400 dark:text-gray-500">불러오는 중...</div>
+            <div className="flex h-40 items-center justify-center text-sm text-gray-500 dark:text-gray-400">불러오는 중...</div>
           ) : isError ? (
-            <div className="flex h-40 items-center justify-center text-sm text-gray-400 dark:text-gray-500">
+            <div className="flex h-40 items-center justify-center text-sm text-gray-500 dark:text-gray-400">
               신규 등록 학생 데이터를 불러오지 못했습니다.
             </div>
           ) : filtered.length === 0 ? (
-            <div className="flex h-40 items-center justify-center text-sm text-gray-400 dark:text-gray-500">
+            <div className="flex h-40 items-center justify-center text-sm text-gray-500 dark:text-gray-400">
               등록된 학생이 없습니다.
             </div>
           ) : (
-            <ul className="divide-y divide-gray-100 dark:divide-gray-700/40">
+            <ul className="divide-y divide-gray-200 tabular-nums dark:divide-gray-700">
               {filtered.map((s, idx) => (
                 <li
                   key={s.id}
-                  className="px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 sm:grid sm:grid-cols-[48px_1fr_120px_1fr] sm:items-center sm:gap-2 sm:px-4 sm:py-3"
+                  className="px-1 py-2.5 text-sm text-gray-700 dark:text-gray-200 sm:grid sm:grid-cols-[40px_1fr_96px_1fr] sm:items-center sm:gap-2 sm:px-1 sm:py-3"
                 >
                   <div className="flex items-center justify-between gap-2 sm:contents">
-                    <span className="hidden text-gray-400 dark:text-gray-500 sm:block">{idx + 1}</span>
+                    <span className="hidden text-gray-500 dark:text-gray-400 sm:block">{idx + 1}</span>
                     <span className="truncate font-medium text-gray-900 dark:text-gray-50">
-                      <span className="text-gray-400 dark:text-gray-500 sm:hidden">{idx + 1}. </span>
+                      <span className="text-gray-500 dark:text-gray-400 sm:hidden">{idx + 1}. </span>
                       {s.name}
                     </span>
                     <span className="hidden text-gray-500 dark:text-gray-400 sm:block">{s.birth ?? "-"}</span>
-                    <span className="shrink-0 text-xs text-gray-400 dark:text-gray-500 sm:hidden">{s.birth ?? "-"}</span>
+                    <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400 sm:hidden">{s.birth ?? "-"}</span>
                   </div>
                   <div className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 sm:mt-0 sm:truncate sm:text-sm">
                     {s.phone ?? "-"}

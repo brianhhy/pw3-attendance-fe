@@ -14,7 +14,7 @@ type Props = {
   points: AttendancePoint[];
 };
 
-const PADDING = { top: 20, right: 12, bottom: 24, left: 34 };
+const PADDING = { top: 20, right: 44, bottom: 24, left: 34 };
 
 function niceStep(range: number) {
   if (range <= 5) return 1;
@@ -60,14 +60,14 @@ export default function AttendanceTrendChart({ points }: Props) {
   const dataSignature = points.map((p) => `${p.shortLabel}:${p.attended}`).join("|");
   const animatedForRef = useRef<string | null>(null);
 
-  const seriesColor = isDark ? "#3987e5" : "#2C79FF";
-  const surfaceColor = isDark ? "#161b26" : "#ffffff";
+  const seriesColor = isDark ? "#6ea3ff" : "#2C79FF";
+  const surfaceColor = isDark ? "#171f2e" : "#ffffff";
   const gridColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)";
-  const axisTextColor = isDark ? "#9CA3AF" : "#6B7280";
+  const axisTextColor = isDark ? "#b5c1d6" : "#5f6d84";
 
-  const lineDuration = reduceMotion ? 0 : 1.1;
+  const lineDuration = reduceMotion ? 0 : 0.6;
   const dotBaseDelay = reduceMotion ? 0 : 0.15;
-  const dotSpan = reduceMotion ? 0 : 0.9;
+  const dotSpan = reduceMotion ? 0 : 0.4;
 
   const layout = useMemo(() => {
     const { width, height } = size;
@@ -148,7 +148,7 @@ export default function AttendanceTrendChart({ points }: Props) {
 
   if (points.length === 0) {
     return (
-      <div className="w-full h-full flex items-center justify-center text-sm text-gray-400 dark:text-gray-500">
+      <div className="w-full h-full flex items-center justify-center text-sm text-gray-500 dark:text-gray-400">
         표시할 출석 데이터가 없습니다.
       </div>
     );
@@ -172,7 +172,7 @@ export default function AttendanceTrendChart({ points }: Props) {
             return (
               <g key={i}>
                 <line x1={PADDING.left} x2={layout.width - PADDING.right} y1={y} y2={y} stroke={gridColor} strokeWidth={1} />
-                <text x={PADDING.left - 8} y={y} textAnchor="end" dominantBaseline="middle" fontSize={10} fontWeight={600} fill={axisTextColor}>
+                <text x={PADDING.left - 8} y={y} textAnchor="end" dominantBaseline="middle" fontSize={11} fill={axisTextColor}>
                   {t}
                 </text>
               </g>
@@ -180,10 +180,11 @@ export default function AttendanceTrendChart({ points }: Props) {
           })}
 
           {points.map((p, i) => {
-            if (i !== lastIndex && i % layout.labelStep !== 0) return null;
+            // 마지막 주일부터 거꾸로 세어 날짜끼리 겹치지 않게 한다.
+            if ((lastIndex - i) % layout.labelStep !== 0) return null;
             const x = layout.coords[i].x;
             return (
-              <text key={i} x={x} y={layout.height - 6} textAnchor="middle" fontSize={10} fontWeight={600} fill={axisTextColor}>
+              <text key={i} x={x} y={layout.height - 6} textAnchor="middle" fontSize={11} fill={axisTextColor}>
                 {p.shortLabel}
               </text>
             );
@@ -206,7 +207,7 @@ export default function AttendanceTrendChart({ points }: Props) {
             strokeLinejoin="round"
             strokeDasharray={lineLength}
             strokeDashoffset={drawn ? 0 : lineLength}
-            style={{ transition: `stroke-dashoffset ${lineDuration}s cubic-bezier(0.65,0,0.35,1)` }}
+            style={{ transition: `stroke-dashoffset ${lineDuration}s cubic-bezier(0.22,1,0.36,1)` }}
           />
 
           {layout.coords.map((c, i) => {
@@ -223,10 +224,7 @@ export default function AttendanceTrendChart({ points }: Props) {
                 strokeWidth={2}
                 style={{
                   opacity: drawn ? 1 : 0,
-                  transform: drawn ? "scale(1)" : "scale(0)",
-                  transformBox: "fill-box",
-                  transformOrigin: "center",
-                  transition: `opacity 0.35s ease-out ${delay}s, transform 0.35s cubic-bezier(0.34,1.56,0.64,1) ${delay}s, r 0.15s ease-out`,
+                  transition: `opacity 0.35s ease-out ${delay}s`,
                 }}
               />
             );
@@ -234,9 +232,9 @@ export default function AttendanceTrendChart({ points }: Props) {
 
           {lastCoord && (
             <text
-              x={lastCoord.x}
-              y={lastCoord.y - 12}
-              textAnchor={lastIndex === 0 ? "start" : "end"}
+              x={lastCoord.x + 10}
+              y={lastCoord.y}
+              dominantBaseline="middle"
               fontSize={11}
               fontWeight={700}
               fill={seriesColor}
@@ -275,7 +273,7 @@ export default function AttendanceTrendChart({ points }: Props) {
 
       {hovered && layout && (
         <div
-          className="pointer-events-none absolute top-1 z-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1.5 text-xs shadow-lg"
+          className="pointer-events-none absolute top-1 z-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1.5 text-xs shadow-sm"
           style={{
             left: `${Math.min(Math.max(hovered.x, 64), layout.width - 64)}px`,
             transform: "translateX(-50%)",
@@ -283,8 +281,7 @@ export default function AttendanceTrendChart({ points }: Props) {
         >
           <div className="font-semibold text-gray-700 dark:text-gray-200">{hovered.point.fullLabel}</div>
           <div className="mt-0.5 text-gray-500 dark:text-gray-400">
-            출석 <span className="font-bold" style={{ color: seriesColor }}>{hovered.point.attended}명</span> / 전체{" "}
-            {hovered.point.total}명
+            출석 <span className="font-semibold text-foreground">{hovered.point.attended}</span>/{hovered.point.total}명
           </div>
         </div>
       )}

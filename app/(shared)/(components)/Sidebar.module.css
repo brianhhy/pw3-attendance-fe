@@ -1,0 +1,162 @@
+.sidebar {
+  --surface: #fff;
+  --text: #17223a;
+  --muted: #55647c;
+  --line: #e3e8f0;
+  --hover: #f5f7fb;
+  --tint: #e5efff;
+  --tone: #1c5fdc;
+  --pad: 16px;
+  --row: 44px;
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 268px;
+  height: 100dvh;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: -.025em;
+}
+:global(.dark) .sidebar {
+  --surface: #171f2e;
+  --text: #f1f5ff;
+  --muted: #b5c1d6;
+  --line: #303b50;
+  --hover: #202a3c;
+  --tint: #213967;
+  --tone: #a1c4ff;
+}
+.sidebar[data-mobile=true] { width: 100%; border: 0; }
+
+.brand, .brand > div, .toggle, .item, .profile, .avatar { display: flex; align-items: center; }
+.sidebar svg { flex: none; stroke-width: 1.85; }
+.sidebar :is(a, button) { border-radius: 10px; cursor: pointer; }
+.sidebar :is(a, button):focus-visible { outline: 3px solid var(--tone); outline-offset: -3px; }
+
+.brand {
+  flex: none;
+  height: 76px;
+  padding-inline: var(--pad);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.brand strong { padding-top: 4px; font-size: 26px; line-height: 1; font-weight: 700; color: #2c79ff; }
+.brand strong span { color: var(--text); }
+:global(.dark) .brand strong span { color: white; }
+.toggle { flex: none; justify-content: center; width: 36px; height: 36px; margin-left: auto; color: var(--muted); }
+.toggle:hover, .item:hover, .profile:hover, .tools > button:hover, .tools > button[aria-expanded=true] { background: var(--hover); }
+
+.menu {
+  flex: 1;
+  min-height: 0;
+  padding: 18px var(--pad);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.section + .section { margin-top: 18px; }
+.section h2 {
+  height: 20px;
+  margin: 0 14px 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sidebar li + li { margin-top: 2px; }
+.item {
+  width: 100%;
+  min-height: var(--row);
+  padding-inline: 14px;
+  gap: 13px;
+  white-space: nowrap;
+  text-align: left;
+}
+.item svg { color: var(--muted); }
+.item span + svg { margin-left: auto; transition: transform .16s; }
+.item[aria-expanded=true] span + svg { transform: rotate(180deg); }
+.item[data-active=true] { background: var(--tint); color: var(--tone); font-weight: 700; }
+.item[data-active=true] svg { color: inherit; }
+.item + ul { margin: 4px 0 6px 24px; padding-left: 12px; border-left: 1px solid var(--line); font-size: 15px; }
+.item + ul .item { min-height: 38px; padding-inline: 12px; gap: 10px; }
+
+.sync { flex: none; padding: 8px var(--pad) 0; }
+/* 알림, AI 채팅, 다크 모드 */
+.tools { flex: none; position: relative; display: flex; gap: 6px; padding: 8px var(--pad); }
+.tools > button { position: relative; flex: 1; display: grid; place-items: center; height: 40px; color: var(--muted); }
+.count {
+  position: absolute;
+  left: calc(50% + 4px);
+  top: 4px;
+  min-width: 16px;
+  padding-inline: 4px;
+  border-radius: 8px;
+  background: #d92d20;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.tools .notifications { bottom: 100%; max-height: min(420px, 60dvh); overflow-y: auto; padding: 14px; }
+.notifications h2 { font-weight: 700; }
+.notifications p { padding-block: 16px; text-align: center; font-size: 14px; color: var(--muted); }
+.notifications li { padding-block: 12px; }
+.notifications li + li { border-top: 1px solid var(--line); }
+.notifications small { display: block; font-size: 13px; line-height: 1.5; font-weight: 500; color: var(--muted); overflow-wrap: anywhere; }
+.notifications li > div { display: flex; gap: 6px; margin-top: 10px; }
+.notifications li button { flex: 1; height: 34px; border: 1px solid var(--line); font-size: 14px; }
+.notifications li button:first-child { border-color: transparent; background: #1c5fdc; color: #fff; }
+.notifications li button:disabled { opacity: .5; }
+
+.footer { flex: none; margin-inline: var(--pad); padding-block: 12px; border-top: 1px solid var(--line); }
+.profile { width: 100%; gap: 12px; padding: 7px; overflow: hidden; white-space: nowrap; text-align: left; font-size: 15px; font-weight: 650; }
+.profile > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.username { margin-left: 6px; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.profile small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+.profile > svg { margin-left: auto; color: var(--muted); }
+.avatar { flex: none; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--tint); color: var(--tone); }
+.popover {
+  position: absolute;
+  z-index: 1;
+  inset-inline: var(--pad);
+  bottom: 84px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px #0000001f;
+  font-size: 15px;
+}
+.popover .item { min-height: 42px; padding-inline: 12px; }
+
+/* 접으면 아이콘만 남는다. 아이콘은 왼쪽에 고정하고 버튼은 줄어드는 오른쪽 끝을 따라간다. */
+.sidebar[data-collapsed=true] { --pad: 12px; width: 78px; }
+.sidebar[data-collapsed=true] .brand { padding-inline: 0 20px; }
+.sidebar[data-collapsed=true] .item { padding-left: 17px; }
+.sidebar[data-collapsed=true] .item span { display: none; }
+.sidebar[data-collapsed=true] .tools { flex-direction: column; gap: 2px; }
+.sidebar[data-collapsed=true] .tools > button { flex: none; }
+.sidebar[data-collapsed=true] .section h2 { height: 0; margin-bottom: 0; }
+
+@media (max-width: 1023px) {
+  .sidebar:not([data-mobile=true]) { display: none; }
+}
+@media (max-height: 760px) {
+  .sidebar { --row: 40px; }
+  .brand { height: 66px; }
+  .menu { padding-block: 12px; }
+  .section + .section { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar { transition: width .25s cubic-bezier(.4, 0, .2, 1); }
+  .section h2 { transition: height .22s, margin .22s; }
+  .item, .profile, .toggle, .tools > button { transition: color .14s, background-color .14s; }
+}

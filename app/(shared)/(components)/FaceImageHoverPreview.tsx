@@ -85,7 +85,7 @@ export default function FaceImageHoverPreview({
             className="pointer-events-none fixed z-[100] w-48 animate-in fade-in zoom-in-95 rounded-xl border border-gray-200 bg-white p-2 shadow-xl duration-150"
             style={{ left: position.left, top: position.top }}
           >
-            <div className="flex h-44 w-full items-center justify-center overflow-hidden rounded-lg bg-gray-100 text-gray-400">
+            <div className="flex h-44 w-full items-center justify-center overflow-hidden rounded-lg bg-gray-100 text-gray-500 dark:text-gray-400">
               {hasFaceImage === false || faceImageQuery.data === null ? (
                 <div className="flex flex-col items-center gap-2 px-3 text-center">
                   <Camera className="h-8 w-8" />
@@ -130,7 +130,7 @@ export default function FaceImageHoverPreview({
             event.currentTarget.blur();
           }
         }}
-        className={`cursor-help rounded-sm underline-offset-4 hover:text-[#2C79FF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E99FF] ${className}`}
+        className={`cursor-help rounded-sm underline-offset-4 hover:text-brand-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${className}`}
       >
         {name}
       </span>

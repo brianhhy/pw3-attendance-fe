@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import {
   Dialog,
@@ -75,7 +74,6 @@ function getGradeOrder(className: string) {
 export default function ExportAttendance({ open, onOpenChange }: ExportAttendanceProps) {
   const { selectedDate } = useAttendanceStore();
   const [copied, setCopied] = useState(false);
-  const [shouldAnimate, setShouldAnimate] = useState(false);
 
   const { data: reportData, isLoading } = useQuery({
     queryKey: queryKeys.attendanceReport(selectedDate),
@@ -87,12 +85,7 @@ export default function ExportAttendance({ open, onOpenChange }: ExportAttendanc
   });
 
   useEffect(() => {
-    if (open) {
-      setShouldAnimate(true);
-    } else {
-      setShouldAnimate(false);
-      setCopied(false);
-    }
+    if (!open) setCopied(false);
   }, [open]);
 
   const getFilteredClasses = () => {
@@ -147,27 +140,24 @@ export default function ExportAttendance({ open, onOpenChange }: ExportAttendanc
     if (filteredClasses.length === 0) {
       return (
         <div className="flex flex-col items-center justify-center h-full py-8">
-          <div className="mb-6 opacity-50">
-            <Image src="/images/logo.png" alt="logo" width={171} height={80} />
-          </div>
-          <p className="text-gray-500 dark:text-gray-400 text-lg">출석한 인원이 없습니다.</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">출석한 인원이 없습니다.</p>
         </div>
       );
     }
 
     return (
-      <div className="space-y-1">
+      <div className="pb-4">
         {/* 요약 헤더 */}
         {(reportData.studentCount || reportData.teacherCount) && (
           <div className="flex gap-4 mb-4 text-sm text-gray-500 dark:text-gray-400">
             {reportData.studentCount && <span>학생 {reportData.studentCount}</span>}
-            {reportData.teacherCount && <span>선생님 (헬퍼포함) {reportData.teacherCount}</span>}
+            {reportData.teacherCount && <span>선생님(헬퍼 포함) {reportData.teacherCount}</span>}
           </div>
         )}
 
         {filteredClasses.map((cls, i) => (
-            <div key={i} className="bg-gray-50 dark:bg-gray-800/60 rounded-lg p-4">
-              <h3 className="font-bold text-base mb-2">{cls.name}</h3>
+            <div key={i} className="border-b border-gray-200 py-4 last:border-b-0 dark:border-gray-700">
+              <h3 className="mb-2 text-sm font-semibold">{cls.name}</h3>
               <div className="flex flex-wrap gap-x-3 gap-y-1">
                 {cls.students.map((student, j) => (
                   <span key={j} className="text-sm text-gray-700 dark:text-gray-300">
@@ -185,20 +175,18 @@ export default function ExportAttendance({ open, onOpenChange }: ExportAttendanc
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={true}
-        className={`sm:max-w-2xl sm:h-[80vh] bg-white dark:bg-gray-900 border-none flex flex-col ${
-          shouldAnimate ? "animate-slide-up" : ""
-        }`}
+        className="sm:max-w-2xl sm:h-[80vh] bg-white dark:bg-gray-900 flex flex-col"
       >
-        <DialogHeader className="sticky top-0 bg-white dark:bg-gray-900 z-10 pb-4 flex-shrink-0">
+        <DialogHeader className="shrink-0">
           <DialogTitle>{selectedDate} 출석부</DialogTitle>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto px-6">{renderContent()}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto">{renderContent()}</div>
 
         <button
           onClick={handleCopyToClipboard}
           disabled={isLoading || !reportData}
-          className="absolute bottom-6 right-6 z-20 flex items-center gap-2 px-4 py-2 bg-[#2C79FF] text-white rounded-lg hover:bg-[#2C79FF]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg"
+          className="flex h-10 shrink-0 items-center justify-center gap-2 self-end px-4 max-sm:w-full bg-brand text-white rounded-lg hover:bg-brand-strong disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {copied ? (
             <>
@@ -208,7 +196,7 @@ export default function ExportAttendance({ open, onOpenChange }: ExportAttendanc
           ) : (
             <>
               <Copy className="w-4 h-4" />
-              <span className="text-sm">클립보드에 복사</span>
+              <span className="text-sm">출석부 복사</span>
             </>
           )}
         </button>

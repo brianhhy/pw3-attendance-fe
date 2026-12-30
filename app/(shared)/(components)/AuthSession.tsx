@@ -23,9 +23,9 @@ export default function AuthSession({ children }: { children: React.ReactNode })
 
   if (!admin) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-4 text-sm text-[#697077]">
+      <div className="flex h-full flex-col items-center justify-center gap-4 text-sm text-gray-600 dark:text-gray-400">
         <p role="status">{isError ? "로그인 정보를 불러오지 못했습니다." : "로그인 정보를 확인하고 있습니다."}</p>
-        {isError && <button onClick={() => refetch()} className="text-[#2C79FF] underline">다시 시도</button>}
+        {isError && <button onClick={() => refetch()} className="text-brand-text underline">다시 시도</button>}
       </div>
     );
   }

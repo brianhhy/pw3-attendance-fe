@@ -126,7 +126,7 @@ export default function DatePicker({ value, onChange, className = "" }: DatePick
           disabled
             ? "text-gray-300 dark:text-gray-600 cursor-not-allowed"
             : isSelected(day)
-            ? "bg-[#2C79FF] text-white font-bold"
+            ? "bg-brand text-white font-bold"
             : isToday(day)
             ? "bg-gray-200 dark:bg-gray-700 font-semibold text-gray-900 dark:text-gray-100"
             : "text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -150,8 +150,8 @@ export default function DatePicker({ value, onChange, className = "" }: DatePick
         onClick={() => setIsOpen((prev) => !prev)}
         className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
       >
-        <Calendar className="w-4 h-4 text-[#2C79FF]" />
-        <span className="text-sm font-medium text-[#2C79FF] whitespace-nowrap">{formatDate(value)}</span>
+        <Calendar className="w-4 h-4 text-brand-text" />
+        <span className="text-sm font-medium text-brand-text whitespace-nowrap">{formatDate(value)}</span>
       </button>
 
       {isOpen && (

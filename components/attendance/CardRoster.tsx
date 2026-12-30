@@ -1,62 +1,49 @@
-import { memo, type MouseEvent, type ReactNode } from "react";
-import { LayoutGrid, UserRound } from "lucide-react";
+import { memo, type MouseEvent } from "react";
+import { UserRound } from "lucide-react";
 import CheckIn from "./CheckIn";
 import MemberName from "./MemberName";
-import { navigate, summary, type RosterBodyProps, type Section, type Totals } from "./rosterData";
+import StatusMenu from "./StatusMenu";
+import { navigate, summary, tabName, type RosterBodyProps, type Section, type Totals } from "./rosterData";
 import styles from "./cards.module.css";
 
-interface RailProps {
+interface FilterProps {
   type: "student" | "teacher";
-  tabs: ReactNode;
   totals: Totals;
   groups: Section[];
   selected: string;
   onSelect: (title: string) => void;
 }
 
-export function CardRail({ type, tabs, totals, groups, selected, onSelect }: RailProps) {
-  const student = type === "student";
-  const { present, total, attended, late, remaining, rate } = totals;
-  const title = student ? "학급 선택" : "역할 선택";
+// 학생은 학년, 선생님은 역할로 고르는 한 줄 탭
+export function CardFilter({ type, totals, groups, selected, onSelect }: FilterProps) {
+  const tabs = Array.from(new Set(groups.map(tabName)));
+  const count = (sections: Section[]) => {
+    const { present, total } = summary(sections.flatMap(({ people }) => people));
+    return <span>{present}/{total}</span>;
+  };
 
   return (
-    <aside className={styles.rail}>
-      <div className={styles.overview}>
-        {tabs}
-        <div className={styles.count}>
-          <strong>{present}</strong> / {total}명
-          <span>{rate}%</span>
-        </div>
-        <div className={styles.bar}><span style={{ transform: `scaleX(${rate / 100})` }} /></div>
-        <div className={styles.stats}>
-          <span>출석 <b>{attended}</b></span>
-          <span>지각 <b>{late}</b></span>
-          <span>미체크 <b>{remaining}</b></span>
-        </div>
+    <div className={styles.filterRow}>
+      <div className={styles.classTabs} role="group" aria-label={type === "student" ? "학년 선택" : "역할 선택"}>
+        <button type="button" aria-pressed={!selected} onClick={() => onSelect("")}>전체{count(groups)}</button>
+        {tabs.map((name) => (
+          <button key={name} type="button" aria-pressed={selected === name} onClick={() => onSelect(name)}>
+            {name}{count(groups.filter((section) => tabName(section) === name))}
+          </button>
+        ))}
       </div>
-      <nav className={styles.groups} aria-label={title}>
-        <h2>{title}</h2>
-        <button type="button" aria-pressed={!selected} onClick={() => onSelect("")}>
-          <LayoutGrid size={18} />전체 {student ? "학급" : "선생님"}
-          <span>{present}/{total}</span>
-        </button>
-        {groups.map(({ title, people }) => {
-          const count = summary(people.map((person) => person.status));
-          return (
-            <button key={title} type="button" aria-pressed={selected === title} onClick={() => onSelect(title)}>
-              {title}
-              <span>{count.present}/{count.total}</span>
-            </button>
-          );
-        })}
-      </nav>
-    </aside>
+      <p className={styles.totals}>
+        <span>출석 <b>{totals.attended}</b></span>
+        <span>지각 <b>{totals.late}</b></span>
+        <span>미체크 <b>{totals.remaining}</b></span>
+      </p>
+    </div>
   );
 }
 
-// 카드 어디를 눌러도 안쪽의 출석 버튼을 누른 것과 같다.
+// 카드 어디를 눌러도 안쪽의 출석 버튼을 누른 것과 같다. 길게 눌러 메뉴를 연 뒤 손을 뗄 때는 제외한다.
 function pressCard(event: MouseEvent<HTMLLIElement>) {
-  if ((event.target as Element).closest("button")) return;
+  if ((event.target as Element).closest("button") || event.currentTarget.dataset.state === "open") return;
   event.currentTarget.querySelector("button")?.click();
 }
 
@@ -70,12 +57,14 @@ export default memo(function CardRoster({ type, preview, sections }: RosterBodyP
       </header>
       <ul className={styles.grid} onKeyDown={navigate}>
         {people.map((person) => (
-          <li key={person.id} className={styles.tile} data-status={person.status ?? "pending"} onClick={pressCard}>
-            {person.number ? <span className={styles.number}>{String(person.number).padStart(2, "0")}</span> : null}
-            <MemberName person={person} type={type} preview={preview} className={styles.name} />
-            {person.description ? <p>{person.description}</p> : null}
-            <CheckIn person={person} />
-          </li>
+          <StatusMenu key={person.id} person={person} group={person.description ?? title}>
+            <li className={styles.tile} data-status={person.status ?? (person.deleted ? "closed" : "pending")} onClick={pressCard}>
+              {person.number ? <span className={styles.number}>{String(person.number).padStart(2, "0")}</span> : null}
+              <MemberName person={person} type={type} preview={preview} className={styles.name} />
+              {person.description ? <p>{person.description}</p> : null}
+              <CheckIn person={person} />
+            </li>
+          </StatusMenu>
         ))}
       </ul>
       {people.length ? null : <p>등록된 학생이 없습니다.</p>}

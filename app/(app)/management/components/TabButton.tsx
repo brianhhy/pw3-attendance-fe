@@ -9,17 +9,16 @@ interface TabButtonProps {
 export default function TabButton({ label, isActive, onClick }: TabButtonProps) {
   return (
     <button
+      type="button"
+      aria-pressed={isActive}
       onClick={onClick}
-      className={`px-6 py-3 font-semibold text-lg transition-all relative ${
+      className={`h-9 flex-1 rounded-lg px-4 text-sm font-medium transition-colors ${
         isActive
-          ? "text-[#2C79FF]"
+          ? "bg-brand-soft text-brand-text"
           : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
       }`}
     >
       {label}
-      {isActive && (
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#2C79FF]" />
-      )}
     </button>
   );
 }

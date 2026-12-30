@@ -21,6 +21,9 @@ export const isSunday = (date: string): boolean => getWeekday(date) === 0;
 export const getAttendanceSunday = (date: string = getTodayKST()): string =>
     addDays(date, -getWeekday(date));
 
+// 조회 날짜에 해당하는 학년도. 학년도는 1월에 시작하므로 날짜의 연도와 같다.
+export const getSchoolYear = (date: string): number => Number(date.slice(0, 4));
+
 // 출석 주간을 "2026년 12월 20일 (일) ~ 12월 26일 (토)" 형식으로 반환
 export const formatAttendanceWeek = (date: string): string => {
     const sunday = getAttendanceSunday(date);

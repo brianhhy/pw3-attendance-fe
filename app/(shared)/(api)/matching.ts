@@ -36,6 +36,11 @@ export const assignStudentToClass = async (data: AssignStudentRequest) => {
   }
 };
 
+// 학생의 반을 바꾼다. 출석 기록은 유지된다.
+export const changeStudentClass = async (data: AssignStudentRequest) => {
+  await axios.put(`${process.env.API_URL}/student-classes`, data);
+};
+
 // 선생님 배정
 export const assignTeacherToClass = async (data: AssignTeacherRequest) => {
   try {

@@ -95,9 +95,6 @@ interface AttendanceStore {
 
     selectedItem: RecentSearchItem | null;
     setSelectedItem: (item: RecentSearchItem | null) => void;
-
-    headerSearch: { query: string; type: "student" | "teacher" } | null;
-    setHeaderSearch: (search: { query: string; type: "student" | "teacher" } | null) => void;
 }
 
 // 날짜를 빠르게 연속으로 바꿀 때 getAttendances가 겹쳐 호출될 수 있다.
@@ -115,14 +112,9 @@ const useAttendanceStore = create<AttendanceStore>((set, get) => ({
     selectedDate: getAttendanceSunday(),
 
     selectedItem: null,
-    headerSearch: null,
 
     setSelectedItem: (item: RecentSearchItem | null) => {
         set({ selectedItem: item });
-    },
-
-    setHeaderSearch: (search) => {
-        set({ headerSearch: search });
     },
 
     // 전체 학생 목록을 API에서 불러와 store에 저장한다.

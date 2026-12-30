@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getStudentClassesByYear, type StudentClassItem, type StudentClassStudentItem } from "../../../(shared)/(api)/student";
 import { markParentAttendance, getParentAttendances } from "../../../(shared)/(api)/attendance";
 import Alert from "../../../(shared)/(modal)/Alert";
-import { getAttendanceSunday } from "../../../(shared)/utils/dateUtil";
+import { getAttendanceSunday, getSchoolYear } from "../../../(shared)/utils/dateUtil";
 
 type ParentType = "MOTHER" | "FATHER";
 type ParentStatus = "ATTEND" | "ABSENT" | null;
@@ -29,7 +29,7 @@ export default function ParentsAttendance() {
         const fetchData = async () => {
             try {
                 setIsLoading(true);
-                const classesData = await getStudentClassesByYear(2026);
+                const classesData = await getStudentClassesByYear(getSchoolYear(sunday));
 
                 const allStudents: StudentRow[] = [];
                 classesData.forEach((classItem: StudentClassItem) => {
@@ -102,9 +102,9 @@ export default function ParentsAttendance() {
         <div className="w-full flex flex-col p-4">
             <h2 className="text-2xl font-semibold mb-6">부모님 출석체크</h2>
             {isLoading ? (
-                <div className="py-8 text-center text-gray-500 text-sm">로딩 중...</div>
+                <div className="py-8 text-center text-gray-500 dark:text-gray-400 text-sm">로딩 중...</div>
             ) : students.length === 0 ? (
-                <div className="py-8 text-center text-gray-500 text-sm">학생이 없습니다.</div>
+                <div className="py-8 text-center text-gray-500 dark:text-gray-400 text-sm">학생이 없습니다.</div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {students.map((student) => (
@@ -117,7 +117,7 @@ export default function ParentsAttendance() {
                             </h3>
                             <div className="flex flex-col gap-2">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-gray-600">어머니</span>
+                                    <span className="text-sm text-gray-600 dark:text-gray-400">어머니</span>
                                     <button
                                         onClick={() => handleAttend(student.studentId, "MOTHER")}
                                         disabled={student.motherStatus === "ATTEND"}
@@ -131,7 +131,7 @@ export default function ParentsAttendance() {
                                     </button>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-gray-600">아버지</span>
+                                    <span className="text-sm text-gray-600 dark:text-gray-400">아버지</span>
                                     <button
                                         onClick={() => handleAttend(student.studentId, "FATHER")}
                                         disabled={student.fatherStatus === "ATTEND"}

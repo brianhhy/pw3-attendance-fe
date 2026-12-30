@@ -67,7 +67,7 @@
 .toolbar > button { flex: none; margin-left: 6px; }
 .groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 256px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--room-min-width, 256px)), 1fr));
   gap: 18px;
   align-items: start;
 }
@@ -99,7 +99,7 @@
 .room li:only-child { grid-column: 1 / -1; }
 .room small { color: var(--muted); font-size: 13px; }
 .identity { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.name { font-size: 17px; font-weight: 600; }
+.name { font-size: 17px; font-weight: 600; margin-right: 8px; }
 .action {
   font-size: 14px;
   font-weight: 600;
