@@ -40,58 +40,48 @@ export default function OverallAttendance() {
   const previous = sorted.length > 1 ? sorted[sorted.length - 2] : null;
 
   const totalStudents = students.length;
-  const lastSundayAttendance = latest?.attendedCount ?? 0;
   const lastSundayRate = latest && latest.totalCount > 0 ? Math.round((latest.attendedCount / latest.totalCount) * 100) : 0;
   const previousRate =
     previous && previous.totalCount > 0 ? Math.round((previous.attendedCount / previous.totalCount) * 100) : null;
   const rateDelta = previousRate !== null ? lastSundayRate - previousRate : null;
 
   return (
-    <div className="w-full h-full rounded-2xl border border-blue-100/70 dark:border-gray-700/60 bg-white/70 dark:bg-gray-900/60 backdrop-blur-xl p-4 sm:p-6">
+    <div className="w-full h-full min-w-0 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:p-6">
       <div className="mb-4">
-        <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-50">전체 출석 현황</h2>
+        <h2 className="font-semibold text-foreground">전체 출석 현황</h2>
       </div>
 
       {isLoading ? (
-        <div className="flex h-40 items-center justify-center text-sm text-gray-400 dark:text-gray-500">불러오는 중...</div>
+        <div className="flex h-40 items-center justify-center text-sm text-gray-500 dark:text-gray-400">불러오는 중...</div>
       ) : (
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
-          <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:w-44 lg:shrink-0 lg:grid-cols-1 lg:gap-3">
-            <div className="rounded-xl border border-gray-100 dark:border-gray-700/50 bg-gray-50/80 dark:bg-gray-800/60 p-3">
-              <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">전체 학생</div>
-              <div className="mt-1 text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-50">{totalStudents}명</div>
-            </div>
-
-            <div className="rounded-xl border border-gray-100 dark:border-gray-700/50 bg-gray-50/80 dark:bg-gray-800/60 p-3">
-              <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">최근 주일 출석</div>
-              <div className="mt-1 text-xl sm:text-2xl font-bold text-[#2C79FF]">{lastSundayAttendance}명</div>
-            </div>
-
-            <div className="rounded-xl border border-gray-100 dark:border-gray-700/50 bg-gray-50/80 dark:bg-gray-800/60 p-3">
-              <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">최근 주일 출석률</div>
-              <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-50">{lastSundayRate}%</span>
+        <>
+          <dl className="mb-6 flex flex-wrap items-end gap-x-10 gap-y-4 tabular-nums">
+            <div>
+              <dt className="text-sm text-gray-500 dark:text-gray-400">최근 주일 출석률</dt>
+              <dd className="mt-1 flex items-baseline gap-2">
+                <span className="text-3xl font-bold text-foreground">{lastSundayRate}%</span>
                 {rateDelta !== null && (
-                  <span
-                    className={`text-xs font-semibold ${
-                      rateDelta > 0
-                        ? "text-[#0ca30c]"
-                        : rateDelta < 0
-                          ? "text-[#d03b3b]"
-                          : "text-gray-400 dark:text-gray-500"
-                    }`}
-                  >
-                    {rateDelta > 0 ? "▲" : rateDelta < 0 ? "▼" : "–"} {Math.abs(rateDelta)}%p
+                  <span className={`text-sm ${rateDelta > 0 ? "text-emerald-700 dark:text-emerald-400" : rateDelta < 0 ? "text-red-600 dark:text-red-400" : "text-gray-500 dark:text-gray-400"}`}>
+                    직전 주일보다 {rateDelta > 0 ? "+" : ""}{rateDelta}%p
                   </span>
                 )}
-              </div>
+              </dd>
             </div>
-          </div>
-
-          <div className="h-[170px] sm:h-[200px] lg:h-[230px] w-full min-w-0 flex-none lg:flex-1">
+            <div>
+              <dt className="text-sm text-gray-500 dark:text-gray-400">출석</dt>
+              <dd className="mt-1 text-lg text-gray-500 dark:text-gray-400">
+                <strong className="font-semibold text-foreground">{latest?.attendedCount ?? 0}</strong>/{latest?.totalCount ?? 0}명
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm text-gray-500 dark:text-gray-400">전체 학생</dt>
+              <dd className="mt-1 text-lg text-gray-500 dark:text-gray-400">{totalStudents}명</dd>
+            </div>
+          </dl>
+          <div className="h-56 w-full min-w-0 sm:h-72">
             <AttendanceTrendChart points={points} />
           </div>
-        </div>
+        </>
       )}
     </div>
   );

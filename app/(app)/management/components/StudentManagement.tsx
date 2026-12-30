@@ -2,13 +2,12 @@
 
 import { Calendar, Phone, Users, Building2, Tag, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import useAttendanceStore from "../../../(shared)/(store)/attendanceStore"
 import { getStudentsList } from "../../../(shared)/(api)/student"
 import { queryKeys } from "../../../(shared)/(api)/queryKeys"
 import NewPeople from "../modal/NewPeople"
-import Search from "../../../(shared)/(components)/Search"
+import Search from "./CollapsibleSearch"
 
 const getSchoolTypeName = (schoolType: string): string => {
   switch (schoolType) {
@@ -36,16 +35,8 @@ interface StudentManagementProps {
 
 export default function StudentManagement({ onSelect, selectedId }: StudentManagementProps = {}) {
   const queryClient = useQueryClient();
-  const { headerSearch, setHeaderSearch } = useAttendanceStore();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-
-  useEffect(() => {
-    if (headerSearch?.type === "student") {
-      setSearchQuery(headerSearch.query);
-      setHeaderSearch(null);
-    }
-  }, [headerSearch]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<any>(null);
 

@@ -28,7 +28,7 @@ function gradeKeyOf(g: GradeData): GradeKey | null {
 
 export default function GradeAttendance() {
   const { gradeSundayStats, isLoading } = useStatisticStore();
-  const [activeKey, setActiveKey] = useState<GradeKey | null>(null);
+  const [picked, setPicked] = useState<GradeKey | null>(null);
 
   const byKey = useMemo(() => {
     const map = new Map<GradeKey, GradeData>();
@@ -60,6 +60,8 @@ export default function GradeAttendance() {
     return result;
   }, [byKey]);
 
+  // 고른 학년이 없으면 기록이 있는 첫 학년을 보여준다.
+  const activeKey = picked ?? GRADE_ITEMS.find((item) => byKey.get(item.key)?.sundayStats.length)?.key ?? null;
   const activeItem = GRADE_ITEMS.find((item) => item.key === activeKey) ?? null;
 
   const activePoints: AttendancePoint[] = useMemo(() => {
@@ -81,16 +83,21 @@ export default function GradeAttendance() {
   }, [activeKey, byKey]);
 
   return (
-    <div className="w-full h-full rounded-2xl border border-blue-100/70 dark:border-gray-700/60 bg-white/70 dark:bg-gray-900/60 backdrop-blur-xl p-4 sm:p-6">
+    <div className="w-full h-full min-w-0 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:p-6">
       <div className="mb-4">
-        <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-50">학년별 통계</h2>
+        <h2 className="font-semibold text-foreground">학년별 통계</h2>
       </div>
 
       {isLoading ? (
-        <div className="flex h-40 items-center justify-center text-sm text-gray-400 dark:text-gray-500">불러오는 중...</div>
+        <div className="flex h-40 items-center justify-center text-sm text-gray-500 dark:text-gray-400">불러오는 중...</div>
       ) : (
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
-          <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:w-64 lg:shrink-0 lg:grid-cols-2">
+        <div className="flex flex-col gap-8 lg:flex-row">
+          <div className="lg:w-72 lg:shrink-0">
+            <div className="grid grid-cols-[1fr_4rem_5rem] px-3 pb-2 text-xs text-gray-500 dark:text-gray-400">
+              <span>학년</span>
+              <span className="text-right">전체</span>
+              <span className="text-right" title="최근 5주 평균">평균 출석률</span>
+            </div>
             {GRADE_ITEMS.map((item) => {
               const stats = tileStats.get(item.key) ?? { total: 0, rate: 0 };
               const isActive = activeKey === item.key;
@@ -99,40 +106,24 @@ export default function GradeAttendance() {
                   key={item.key}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => setActiveKey((prev) => (prev === item.key ? null : item.key))}
-                  className={`rounded-xl border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2C79FF]/50 ${
-                    isActive
-                      ? "border-[#2C79FF] bg-blue-50 dark:border-[#3987e5] dark:bg-blue-950/40"
-                      : "border-gray-100 bg-gray-50/80 hover:bg-gray-100/80 dark:border-gray-700/50 dark:bg-gray-800/60 dark:hover:bg-gray-800"
+                  onClick={() => setPicked(item.key)}
+                  className={`grid h-10 w-full grid-cols-[1fr_4rem_5rem] items-center rounded-lg px-3 text-left text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-brand ${
+                    isActive ? "bg-brand-soft text-brand-text" : "text-foreground hover:bg-gray-50 dark:hover:bg-gray-800"
                   }`}
                 >
-                  <div className="text-sm font-bold text-gray-900 dark:text-gray-50">{item.label}</div>
-                  <div className="mt-1.5 text-[11px] text-gray-500 dark:text-gray-400">
-                    전체 <span className="font-semibold text-gray-700 dark:text-gray-200">{stats.total}명</span>
-                  </div>
-                  <div className="text-[11px] text-gray-500 dark:text-gray-400">
-                    평균 출석률 <span className="font-semibold text-[#2C79FF]">{stats.rate}%</span>
-                  </div>
+                  <span className="font-medium">{item.fullLabel}</span>
+                  <span className={`text-right ${isActive ? "" : "text-gray-500 dark:text-gray-400"}`}>{stats.total}명</span>
+                  <span className="text-right font-medium">{stats.rate}%</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="h-[170px] sm:h-[200px] lg:h-[230px] w-full min-w-0 flex-none lg:flex-1">
-            {activeItem ? (
-              <div className="flex h-full flex-col">
-                <div className="mb-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">
-                  {activeItem.fullLabel} 출석 추이
-                </div>
-                <div className="min-h-0 flex-1">
-                  <AttendanceTrendChart points={activePoints} />
-                </div>
-              </div>
-            ) : (
-              <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-gray-200 text-sm text-gray-400 dark:border-gray-700 dark:text-gray-500">
-                학년을 선택하면 출석 추이를 볼 수 있어요.
-              </div>
-            )}
+          <div className="flex h-60 min-w-0 flex-col lg:h-auto lg:flex-1">
+            {activeItem && <h3 className="mb-2 text-sm text-gray-500 dark:text-gray-400">{activeItem.fullLabel} 출석 추이</h3>}
+            <div className="min-h-0 flex-1">
+              <AttendanceTrendChart points={activePoints} />
+            </div>
           </div>
         </div>
       )}

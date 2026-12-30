@@ -1,3 +1,4 @@
+/* 조작 줄, 학년 탭, 명단이 위에서 아래로 이어지고 화면 전체가 함께 스크롤된다. */
 .board {
   --accent: var(--theme);
   --tone: var(--theme-tone);
@@ -5,90 +6,86 @@
   --line: var(--border);
   --soft: var(--surface);
   --tint: #e5efff;
-  display: grid;
-  grid-template-columns: clamp(278px, 25cqi, 320px) minmax(0, 1fr);
-  gap: clamp(24px, 3cqi, 48px);
-  height: var(--board-height, calc(100dvh - 152px));
-  min-height: 550px;
+  --bar: 72px;
+  padding-bottom: 72px;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
-:global(.dark) .board {
-  --tint: #213967;
+:global(.dark) .board { --tint: #213967; }
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--bar);
+  background: var(--bg);
 }
-
-.rail { display: flex; flex-direction: column; gap: 18px; min-height: 0; margin-bottom: 28px; }
-.overview {
-  border-radius: 22px;
-  padding: 20px;
-  color: white;
-  background: linear-gradient(125deg, #16409f 20%, #1f5fdc);
-  box-shadow: 0 5px 18px #16409f1f;
-}
-.tabs, .tabs button, .count, .stats, .stats span, .groups button,
-.heading, .heading p, .heading span { display: flex; align-items: center; }
-.tabs { padding: 4px; border-radius: 14px; background: #0b2663a1; }
-.tabs button {
-  flex: 1;
-  justify-content: center;
-  height: 42px;
-  color: #dbe7ff;
-  gap: 7px;
-  font-size: 16px;
-  font-weight: 650;
-  border-radius: 11px;
-}
-.tabs button[aria-pressed=true] { color: #16409f; background: white; }
-.count { gap: 7px; margin: 20px 4px 10px; color: #d3e2ff; font-size: 17px; align-items: baseline; font-weight: 500; }
-.count strong { color: white; font-size: 38px; line-height: 1.25; font-weight: 720; letter-spacing: -.05em; }
-.count span { font-size: 20px; margin-left: auto; font-weight: 700; color: white; }
-.bar { height: 7px; margin-inline: 4px; border-radius: 8px; overflow: hidden; background: #ffffff26; }
-.bar span { display: block; height: 100%; background: white; transform-origin: 0 50%; transition: transform .28s; }
-.stats { justify-content: space-between; margin: 18px 4px 3px; color: #e4edff; }
-.stats span { gap: 4px; font-size: 14px; font-weight: 500; }
-.stats span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7eeabf; margin-right: 2px; }
-.stats span:nth-child(2)::before { background: #ffca65; }
-.stats span:last-child::before { background: #a9c0ee; }
-.stats b { font-size: 15px; color: white; }
-
-.groups {
-  padding: 16px;
-  background: var(--surface);
-  border-radius: 20px;
+.controls > div:last-child { flex: 1; min-width: 0; padding: 0; background: none; }
+.controls > div:last-child > div { height: 48px; }
+.pickers { flex: none; display: flex; gap: 12px; }
+.pickers > div { height: 48px; }
+.tabs {
+  flex: none;
+  display: flex;
+  padding: 4px;
+  border-radius: 13px;
   border: 1px solid var(--line);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+  background: var(--surface);
 }
-.groups h2 { font-weight: 600; font-size: 14px; margin: 4px 10px 14px; color: var(--subtle); }
-.groups button {
-  width: 100%;
+.tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
+  height: 38px;
+  padding-inline: 18px;
+  border-radius: 9px;
   font-size: 16px;
-  padding: 14px;
-  border-radius: 12px;
-  font-weight: 550;
-  text-align: left;
+  font-weight: 600;
+  color: var(--subtle);
   white-space: nowrap;
 }
-.groups button:hover { background: var(--bg); }
-.groups button span { margin-left: auto; color: var(--subtle); font-size: 14px; font-weight: 500; }
-.groups button[aria-pressed=true] { background: var(--tint); color: var(--tone); font-weight: 700; }
-.groups button[aria-pressed=true] span { color: inherit; font-weight: 600; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-pressed=true] { color: var(--tone); background: var(--tint); font-weight: 700; }
 
-.content { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.content > div:first-child { padding: 0 0 12px; gap: 24px; }
-.content input { font-size: 17px; }
-.content > div:first-child > div { height: 56px; border-radius: 16px; padding-inline: 18px 10px; }
-.content > div:first-child > button { font-size: 15px; }
-.results { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; margin-inline: -3px; padding: 0 3px 72px; }
-.results article + article { margin-top: 14px; }
-.heading { background: var(--bg); padding: 17px 0 15px; gap: 14px; position: sticky; top: 0; z-index: 2; }
+.filterRow { display: flex; align-items: stretch; gap: 24px; border-bottom: 1px solid var(--line); }
+.classTabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  margin-bottom: -1px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.classTabs button {
+  flex: none;
+  height: 44px;
+  padding-inline: 12px;
+  border-bottom: 2px solid transparent;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--subtle);
+  white-space: nowrap;
+}
+.classTabs button span { margin-left: 6px; font-size: 13px; font-weight: 500; }
+.classTabs button:hover { color: var(--text); }
+.classTabs button[aria-pressed=true] { border-color: var(--accent); color: var(--tone); font-weight: 700; }
+.board .classTabs button:focus-visible { outline-offset: -3px; }
+.totals { flex: none; display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--subtle); }
+.totals b { font-weight: 700; color: var(--text); }
+
+.board article + article { margin-top: 12px; }
+.heading, .heading p, .heading span { display: flex; align-items: center; }
+.heading { background: var(--bg); padding: 17px 0 12px; gap: 14px; position: sticky; top: var(--bar); z-index: 2; }
 .heading h2 { font-size: 21px; font-weight: 700; letter-spacing: -.045em; }
 .heading p, .heading span { color: var(--subtle); font-size: 14px; gap: 4px; font-weight: 500; }
 .heading span { margin-left: auto; gap: 10px; }
 .heading b { font-weight: 700; color: var(--tone); }
-.grid { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* 고정된 반 제목이 카드의 강조 테두리를 가리지 않게 위를 띄운다. */
+.grid { display: grid; gap: 14px; padding-top: 8px; grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 15cqi, 190px), 1fr)); }
 
 .tile {
   position: relative;
@@ -112,7 +109,7 @@
   box-shadow: 0 3px 7px #1c5fdc0f;
   transition: border-color .15s, box-shadow .15s;
 }
-.tile[data-status="pending"]:hover, .tile:has(button:focus-visible) {
+.tile[data-status="pending"]:hover, .tile[data-state=open], .tile:has(button:focus-visible) {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent);
 }
@@ -121,43 +118,35 @@
 .tile[data-status="pending"] .name { cursor: pointer; }
 .tile p { color: var(--subtle); font-size: 13px; line-height: 1.45; margin-top: -9px; }
 .name { font-size: 23px; font-weight: 680; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.name + span { margin-block: -8px -4px; }
 .number { position: absolute; left: 15px; top: 12px; color: var(--subtle); font-size: 13px; font-weight: 500; }
 
-@container (max-width: 1000px) {
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 세 묶음이 한 줄에 빠듯할 때는 탭 아이콘을 빼 검색창 폭을 지킨다. */
+@container (max-width: 900px) {
+  .tabs button { padding-inline: 14px; }
+  .tabs svg { display: none; }
 }
 @container (max-width: 820px) {
-  .board { height: auto; min-height: 0; display: block; }
-  .rail { gap: 12px; margin-bottom: 14px; }
-  .overview { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; align-items: center; padding: 16px; }
-  .tabs { grid-row: 1 / 3; }
-  .count { margin: 0 0 6px; font-size: 15px; }
-  .count strong { font-size: 23px; }
-  .count span { font-size: 16px; }
-  .bar { display: none; }
-  .stats { margin: 0; grid-column: 2; }
-  .groups { display: flex; padding: 0; background: transparent; border: 0; gap: 8px; border-radius: 0; overflow: auto; scrollbar-width: none; }
-  .groups h2, .groups button span { display: none; }
-  .groups button { background: var(--surface); border: 1px solid var(--line); width: auto; padding: 10px 14px; font-size: 14px; }
-  .groups button[aria-pressed=true] { border-color: var(--tone); }
-  .content > div:first-child { position: sticky; top: 0; background: var(--bg); z-index: 3; padding: 5px 0; gap: 13px; }
-  .content > div:first-child > div { height: 48px; padding-inline: 12px 4px; }
-  .content > div:first-child > button { font-size: 14px; }
-  .content input { font-size: 16px; }
-  .results { overflow: visible; }
-  .heading { top: 58px; }
-  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* 좁은 화면에서는 검색 줄만 위에 고정한다. */
+  .board { --bar: 60px; }
+  .controls { display: contents; }
+  .controls > div:last-child { position: sticky; top: 0; z-index: 3; height: var(--bar); gap: 12px; background: var(--bg); }
+  .pickers { flex-wrap: wrap; gap: 10px; }
+  .pickers > div { flex: 1 1 280px; justify-content: space-between; }
+  .tabs button { flex: 1; }
+  .filterRow { flex-direction: column-reverse; gap: 0; }
+  .totals { padding-top: 6px; }
+  /* 숫자를 빼면 학년 탭이 스크롤 없이 한 줄에 들어간다. */
+  .classTabs { flex: none; gap: 0; }
+  .classTabs button { flex: 1 0 auto; padding-inline: 6px; }
+  .classTabs button span { display: none; }
 }
 @container (max-width: 640px) {
-  .overview { grid-template-columns: 1fr; gap: 12px; padding: 13px; border-radius: 18px; }
-  .tabs { grid-row: auto; }
-  .count { display: none; }
-  .stats { grid-column: 1; margin: 0 8px 2px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .grid { gap: 10px; }
   .tile { min-height: 120px; padding: 21px 6px 14px; gap: 8px; }
   .name { font-size: 20px; }
   .number { top: 9px; left: 11px; font-size: 12px; }
-  .heading { gap: 9px; padding: 14px 0; }
+  .heading { gap: 9px; padding: 14px 0 10px; }
   .heading h2 { font-size: 17px; }
   .heading span, .heading p { font-size: 13px; }
   .heading span { font-size: 0; gap: 0; }
@@ -166,9 +155,5 @@
   .tile button { height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tile, .bar span { transition: none; }
-}
-@container (max-width: 328px) {
-  .content > div:first-child > div > svg { display: none; }
-  .content input { padding-inline: 2px; }
+  .tile { transition: none; }
 }

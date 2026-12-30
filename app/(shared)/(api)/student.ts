@@ -8,6 +8,7 @@ interface NewStudentFormData {
   parentPhone: string;
   school: string;
   memo: string;
+  registeredAt: string;
 }
 
 // 전체 학생 목록을 조회한다.
@@ -28,6 +29,8 @@ export const addNewStudent = async (formData: NewStudentFormData) => {
     if (formData.parentPhone) payload.parentPhone = formData.parentPhone;
     if (formData.school) payload.school = formData.school;
     if (formData.memo) payload.memo = formData.memo;
+    // 생략하면 추가할 때는 오늘, 수정할 때는 기존 값이 유지된다.
+    if (formData.registeredAt) payload.registeredAt = formData.registeredAt;
 
     const response = await axios.post(`${process.env.API_URL}/students`, payload, {
       headers: {
@@ -60,6 +63,8 @@ export const updateStudent = async (studentId: number, formData: NewStudentFormD
     if (formData.parentPhone) payload.parentPhone = formData.parentPhone;
     if (formData.school) payload.school = formData.school;
     if (formData.memo) payload.memo = formData.memo;
+    // 생략하면 추가할 때는 오늘, 수정할 때는 기존 값이 유지된다.
+    if (formData.registeredAt) payload.registeredAt = formData.registeredAt;
 
     const response = await axios.put(`${process.env.API_URL}/students/${studentId}`, payload, {
       headers: {
@@ -78,7 +83,14 @@ export const deleteStudent = async (studentId: number) => {
     return response.data;
 }
 
-export interface StudentClassStudentItem {
+export interface AttendanceHistory {
+  longTermAbsent: boolean; // 최근 예배 4번을 모두 빠지고 조회한 날에도 나오지 않음
+  lastAttendedDate: string | null; // yyyy-MM-dd, 지각 포함
+  attendanceStreak: number; // 연속 출석 주 수, 지각 포함
+  lateStreak: number;
+}
+
+export interface StudentClassStudentItem extends AttendanceHistory {
   id: number;
   studentId: number;
   studentName: string;
@@ -95,9 +107,11 @@ export interface StudentClassItem {
 }
 
 // 학년도별 반 목록과 각 반의 학생 정보를 조회한다.
-export const getStudentClassesByYear = async (schoolYear: number): Promise<StudentClassItem[]> => {
+// date(yyyy-MM-dd)를 주면 그날까지 등록했거나 그날 출석 기록이 있는 학생만 온다.
+export const getStudentClassesByYear = async (schoolYear: number, date?: string): Promise<StudentClassItem[]> => {
     const response = await axios.get(
-        `${process.env.API_URL}/student-classes/school-year/${schoolYear}`
+        `${process.env.API_URL}/student-classes/school-year/${schoolYear}`,
+        { params: { date } }
     );
     return response.data;
 }

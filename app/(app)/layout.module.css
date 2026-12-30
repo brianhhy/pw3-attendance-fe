@@ -1,0 +1,6 @@
+/* 헤더와 본문 뒤에 배경 하나를 깔아 경계가 생기지 않게 한다. 각 페이지는 배경을 따로 칠하지 않는다. */
+.shell { background: var(--page); }
+
+/* 대시보드와 학생·선생님 관리만 그라데이션 배경을 쓴다. */
+.shell:has([data-gradient-background]) { background: linear-gradient(#fff, #ecedff); }
+:global(.dark) .shell:has([data-gradient-background]) { background: linear-gradient(#101828, #030712); }

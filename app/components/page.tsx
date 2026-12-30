@@ -4,7 +4,7 @@ import { getTodayKST } from "@/app/(shared)/utils/dateUtil";
 import AttendancePage from "./AttendancePage";
 import { resolveView } from "@/components/attendance/views";
 
-export const metadata: Metadata = { title: "출석 체크 | PW3" };
+export const metadata: Metadata = { title: "출석 체크 | ChurchMate" };
 
 export default async function ComponentsPage({
   searchParams,

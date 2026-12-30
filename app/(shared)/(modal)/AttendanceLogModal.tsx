@@ -64,16 +64,16 @@ export default function AttendanceLogModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`sm:max-w-[600px] max-h-[80vh] border bg-white shadow-xl rounded-2xl p-0 overflow-hidden transition-all duration-300 ease-out border-blue-100 ${
+      <DialogContent className={`sm:max-w-[600px] max-h-[80vh] border bg-white shadow-xl rounded-2xl p-0 overflow-hidden transition-all duration-300 ease-out border-transparent ${
         shouldAnimate 
           ? 'opacity-100 scale-100' 
           : 'opacity-0 scale-95'
       }`}>
         <div className="px-6 pt-6 pb-4">
-          <DialogTitle className="text-2xl font-bold text-[#2C79FF] text-center mb-2">
+          <DialogTitle className="text-2xl font-bold text-brand-text text-center mb-2">
             출석 로그
           </DialogTitle>
-          <div className="text-center text-gray-600 mb-4">
+          <div className="text-center text-gray-600 dark:text-gray-400 mb-4">
             {formatDate(selectedDate)}
           </div>
         </div>
@@ -103,7 +103,7 @@ export default function AttendanceLogModal({
             return filteredClassData.length > 0 ? (
               <div className="mb-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <ClipboardList className="w-5 h-5 text-[#2C79FF]" />
+                  <ClipboardList className="w-5 h-5 text-brand-text" />
                   학생 출석
                 </h3>
                 <div className="space-y-4">
@@ -113,13 +113,13 @@ export default function AttendanceLogModal({
                         {classItem.className || `반 ${classIndex + 1}`}
                       </div>
                       {classItem.teacherName && (
-                        <div className="text-sm text-gray-600 mb-3">
+                        <div className="text-sm text-gray-600 dark:text-gray-400 mb-3">
                           담임: {classItem.teacherName}
                         </div>
                       )}
                       <div className="space-y-1">
                         {classItem.students.map((student: any, idx: number) => (
-                          <div key={student.studentClassId || idx} className="flex items-center justify-between py-1 border-b border-gray-100 last:border-b-0">
+                          <div key={student.studentId || idx} className="flex items-center justify-between py-1 border-b border-gray-200 last:border-b-0">
                             <span className="text-sm text-gray-700">{student.studentName || student.name}</span>
                             <span className={`text-sm font-medium ${getStatusColor(student.status)}`}>
                               {getStatusText(student.status)}
@@ -145,7 +145,7 @@ export default function AttendanceLogModal({
             return filteredTeachers.length > 0 ? (
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <ClipboardList className="w-5 h-5 text-[#2C79FF]" />
+                  <ClipboardList className="w-5 h-5 text-brand-text" />
                   선생님 출석
                 </h3>
                 <div className="border border-gray-200 rounded-lg p-4">
@@ -156,7 +156,7 @@ export default function AttendanceLogModal({
                       const status = teacher.status || teacher.attendanceStatus || teacher.attendance_status;
                       
                       return (
-                        <div key={teacherId || idx} className="flex items-center justify-between py-1 border-b border-gray-100 last:border-b-0">
+                        <div key={teacherId || idx} className="flex items-center justify-between py-1 border-b border-gray-200 last:border-b-0">
                           <span className="text-sm text-gray-700">{teacherName}</span>
                           <span className={`text-sm font-medium ${getStatusColor(status)}`}>
                             {getStatusText(status)}
@@ -189,7 +189,7 @@ export default function AttendanceLogModal({
             }) || [];
 
             return filteredClassData.length === 0 && filteredTeachers.length === 0 ? (
-              <div className="text-center text-gray-500 py-8">
+              <div className="text-center text-gray-500 dark:text-gray-400 py-8">
                 출석 로그가 없습니다.
               </div>
             ) : null;
@@ -200,7 +200,7 @@ export default function AttendanceLogModal({
           <Button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="px-8 py-2.5 bg-[#2C79FF] text-white hover:bg-[#2568E6] transition-colors rounded-lg"
+            className="px-8 py-2.5 bg-brand text-white hover:bg-[#2568E6] transition-colors rounded-lg"
           >
             확인
           </Button>

@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { CalendarDays, Check, ChevronDown, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { isSunday, sundayInputProps } from "../utils/dateUtil";
 import { readEvents, saveEvents, type SavedEvent } from "@/lib/events";
@@ -27,7 +27,6 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
   const [selectedType, setSelectedType] = useState(EVENT_TYPES[0].value);
   const [savedEvents, setSavedEvents] = useState<SavedEvent[]>([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [shouldAnimate, setShouldAnimate] = useState(false);
   const [saveError, setSaveError] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -40,10 +39,6 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  useEffect(() => {
-    setShouldAnimate(open);
-  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -96,13 +91,10 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={true}
-        className={`content-start overflow-y-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-sm bg-white dark:bg-gray-900 border-none ${shouldAnimate ? "animate-slide-up" : ""}`}
+        className="content-start overflow-y-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-sm bg-white dark:bg-gray-900"
       >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <CalendarDays className="w-5 h-5 text-[#2C79FF]" />
-            이벤트 설정
-          </DialogTitle>
+          <DialogTitle>이벤트 설정</DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col gap-5 pt-2">
@@ -115,17 +107,17 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
                 .map((event) => (
                   <div
                     key={`${event.date}-${event.type}`}
-                    className="flex items-center justify-between bg-blue-50 dark:bg-blue-950/40 rounded-lg px-4 py-3"
+                    className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3 dark:border-gray-700"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-[#2C79FF]">
+                      <p className="text-sm font-medium text-foreground">
                         {formatDisplayDate(event.date)}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                         {getTypeLabel(event.type)}
                       </p>
                       {event.type === "friend_invitation" && (
-                        <div className="mt-2 flex flex-wrap gap-3 text-xs text-[#2C79FF]">
+                        <div className="mt-2 flex flex-wrap gap-3 text-xs text-brand-text">
                           <Link href="/new-friends/register" onClick={() => onOpenChange(false)} className="hover:underline">새친구 등록</Link>
                           <Link href="/new-friends" onClick={() => onOpenChange(false)} className="hover:underline">등록된 친구 보기</Link>
                         </div>
@@ -133,7 +125,7 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
                     </div>
                     <button
                       onClick={() => handleDelete(event.date, event.type)}
-                      className="p-2 text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors"
+                      className="p-2 text-gray-500 dark:text-gray-400 hover:text-red-500 transition-colors"
                       aria-label="이벤트 삭제"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -150,13 +142,13 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
                 id="event-type"
                 type="button"
                 onClick={() => setDropdownOpen((v) => !v)}
-                className="w-full flex items-center justify-between border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2.5 text-sm bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-[#2C79FF] focus:border-transparent"
+                className="w-full flex items-center justify-between border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2.5 text-sm bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
               >
                 <span>{EVENT_TYPES.find((t) => t.value === selectedType)?.label}</span>
-                <ChevronDown className={`w-4 h-4 text-gray-400 dark:text-gray-500 transition-transform duration-200 ${dropdownOpen ? "" : "rotate-180"}`} />
+                <ChevronDown className={`w-4 h-4 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`} />
               </button>
               {dropdownOpen && (
-                <div className="absolute z-50 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden">
+                <div className="absolute z-50 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md overflow-hidden">
                   {EVENT_TYPES.map((type) => (
                     <button
                       key={type.value}
@@ -165,7 +157,7 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
                       className="w-full flex items-center justify-between px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 text-left"
                     >
                       <span>{type.label}</span>
-                      {selectedType === type.value && <Check className="w-4 h-4 text-[#2C79FF]" />}
+                      {selectedType === type.value && <Check className="w-4 h-4 text-brand-text" />}
                     </button>
                   ))}
                 </div>
@@ -181,7 +173,7 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
               {...sundayInputProps}
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2.5 text-sm bg-white dark:bg-gray-800 dark:[color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-[#2C79FF] focus:border-transparent"
+              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2.5 text-sm bg-white dark:bg-gray-800 dark:[color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
             />
             {!!selectedDate && !canAdd && <p role="alert" className="text-xs text-red-600">일요일만 선택할 수 있습니다.</p>}
           </div>
@@ -198,7 +190,7 @@ export default function EventSetting({ open, onOpenChange }: EventSettingProps) 
             <button
               onClick={handleConfirm}
               disabled={!canAdd}
-              className="flex-1 py-2.5 rounded-lg bg-[#2C79FF] text-sm font-medium text-white hover:bg-[#2C79FF]/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 py-2.5 rounded-lg bg-brand text-sm font-medium text-white hover:bg-brand-strong disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               추가
             </button>

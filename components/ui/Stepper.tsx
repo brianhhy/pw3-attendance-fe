@@ -281,7 +281,7 @@ function StepIndicator({ step, currentStep, onClickStep, disableStepIndicators }
     >
       <motion.div
         variants={{
-          inactive: { scale: 1, backgroundColor: "#e2e4ff", color: "#a3a3a3" },
+          inactive: { scale: 1, backgroundColor: "#e3e8f0", color: "#55647c" },
           active: { scale: 1, backgroundColor: "#2c79ff", color: "#2c79ff" },
           complete: { scale: 1, backgroundColor: "#2c79ff", color: "#2c79ff" },
         }}

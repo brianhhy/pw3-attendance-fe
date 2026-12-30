@@ -6,10 +6,8 @@
   align-items: center;
 }
 .header .inner { height: 64px; }
-.brand { gap: 6px; font: 900 25px/1 var(--font-gmarket-sans), sans-serif; letter-spacing: -.07em; padding-top: 4px; }
-.brand svg { margin-top: -5px; }
-.brand path:first-child { stroke: color-mix(in srgb, var(--theme) 55%, white); }
-.brand path:last-child { stroke: var(--theme); }
+.brand { font-size: 26px; line-height: 1; font-weight: 700; color: var(--theme); }
+.brand > span { padding-top: 4px; }
 .ministry {
   margin-left: 17px;
   padding-left: 17px;
@@ -53,4 +51,15 @@
 }
 @media (max-width: 350px) {
   .badge { display: none; }
+}
+
+/* 사이드바 시안에서는 바깥 레이아웃이 헤더와 본문 너비를 정한다. */
+.page[data-embedded=true] { height: 100%; }
+.page[data-embedded=true] .inner { width: auto; margin-inline: clamp(16px, 2.2vw, 36px); }
+@media (max-width: 660px) {
+  .page[data-embedded=true] h1 { position: static; height: auto; }
+  .page[data-embedded=true] .badge { display: none; }
+}
+@media (max-width: 480px) {
+  .page[data-embedded=true] h1 { position: absolute; clip-path: inset(50%); }
 }

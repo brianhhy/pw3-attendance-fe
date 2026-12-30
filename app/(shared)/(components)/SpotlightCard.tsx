@@ -23,6 +23,8 @@ export default function SpotlightCard({ children, className = "", spotlightColor
 
   return (
     <MagicBentoCard
+      enableStars={false}
+      enableBorderGlow={false}
       glowColor={toGlowColor(spotlightColor) ?? DEFAULT_GLOW_COLOR}
       className={`rounded-2xl border shadow-sm ${
         isDark ? "border-gray-800 bg-gray-900" : "border-gray-100 bg-white"

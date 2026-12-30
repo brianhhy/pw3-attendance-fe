@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import Search from "../../../(shared)/(components)/Search";
 import { getStudentsList } from "@/app/(shared)/(api)/student";
 import { getTeacherList } from "@/app/(shared)/(api)/teacher";
 import { queryKeys } from "@/app/(shared)/(api)/queryKeys";
@@ -43,7 +42,6 @@ interface FindClassListProps {
 }
 
 export default function FindClassList({ activeTab, onSelect, selectedItemId, excludedStudentIds = [], excludedTeacherIds = [] }: FindClassListProps) {
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const { data: students = [], isLoading: isStudentsLoading } = useQuery({
@@ -55,7 +53,7 @@ export default function FindClassList({ activeTab, onSelect, selectedItemId, exc
 
   const { data: teachers = [] as TeacherItem[], isLoading: isTeachersLoading } = useQuery<TeacherItem[]>({
     queryKey: queryKeys.teachersList(),
-    queryFn: getTeacherList,
+    queryFn: () => getTeacherList(),
     enabled: activeTab === "teacher",
     select: (data: TeacherItem[]) => data.filter((t) => !t.classesByYear || Object.keys(t.classesByYear).length === 0),
   });
@@ -87,7 +85,7 @@ export default function FindClassList({ activeTab, onSelect, selectedItemId, exc
 
   if (isLoading) {
     return (
-      <div className="h-full max-w-[550px] flex flex-col min-h-0">
+      <div className="h-full flex flex-col min-h-0">
         <div className="flex items-center justify-between mb-4 gap-4">
           <div className="h-7 bg-gray-200 dark:bg-gray-700 rounded w-48 animate-pulse"></div>
           <div className="h-10 w-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
@@ -108,32 +106,12 @@ export default function FindClassList({ activeTab, onSelect, selectedItemId, exc
   }
 
   return (
-    <div className="h-full max-w-[550px] flex flex-col min-h-0">
+    <div className="h-full flex flex-col min-h-0">
       <div className="flex items-center justify-between mb-4 gap-4">
-        <h2 className="text-xl font-medium">
+        <h2 className="text-base font-semibold">
           {activeTab === "student" ? "반 배정이 필요한 학생" : "반 배정이 필요한 선생님"}
         </h2>
-        <div
-          className={`relative flex items-center overflow-hidden transition-all duration-300 ease-in-out flex-shrink-0 ${
-            isSearchOpen ? "w-64" : "w-10"
-          }`}
-        >
-          <button
-            onClick={() => setIsSearchOpen(!isSearchOpen)}
-            className="absolute left-0 z-10 flex items-center justify-center w-10 h-10 text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="검색"
-          >
-            <Search className="h-5 w-5" />
-          </button>
-          <Input
-            placeholder={activeTab === "student" ? "학생 이름을 입력하세요." : "선생님 이름을 입력하세요."}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className={`pl-10 bg-gray-50 dark:bg-gray-800 border-none transition-all duration-300 ${
-              isSearchOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-            }`}
-          />
-        </div>
+        <Search searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       </div>
       <CustomScrollbar className="flex-1 min-h-0" contentClassName="pr-3">
         {activeTab === "student" ? (
@@ -151,13 +129,13 @@ export default function FindClassList({ activeTab, onSelect, selectedItemId, exc
                     e.stopPropagation();
                     onSelect({ id: student.id, name: student.name, type: "student", school: student.school });
                   }}
-                  className={`p-4 rounded-lg border cursor-pointer transition-all ${
+                  className={`px-4 py-3 rounded-lg border cursor-pointer transition-colors ${
                     selectedItemId === student.id
-                      ? "border-[#2C79FF] bg-[#F7F8FF] dark:bg-[#2C79FF]/10"
-                      : "border-gray-200 dark:border-gray-700 hover:bg-[#F7F8FF] dark:hover:bg-[#2C79FF]/10 hover:border-[#2C79FF]"
+                      ? "border-brand bg-brand-soft"
+                      : "border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800"
                   }`}
                 >
-                  <div className="font-semibold">{student.name}</div>
+                  <div className="font-medium">{student.name}</div>
                   {student.school && (
                     <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">{student.school}</div>
                   )}
@@ -180,13 +158,13 @@ export default function FindClassList({ activeTab, onSelect, selectedItemId, exc
                     e.stopPropagation();
                     onSelect({ id: teacher.id, name: teacher.name, type: "teacher" });
                   }}
-                  className={`p-4 rounded-lg border cursor-pointer transition-all ${
+                  className={`px-4 py-3 rounded-lg border cursor-pointer transition-colors ${
                     selectedItemId === teacher.id
-                      ? "border-[#2C79FF] bg-[#F7F8FF] dark:bg-[#2C79FF]/10"
-                      : "border-gray-200 dark:border-gray-700 hover:bg-[#F7F8FF] dark:hover:bg-[#2C79FF]/10 hover:border-[#2C79FF]"
+                      ? "border-brand bg-brand-soft"
+                      : "border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800"
                   }`}
                 >
-                  <div className="font-semibold">{teacher.name}</div>
+                  <div className="font-medium">{teacher.name}</div>
                   {teacher.number && (
                     <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">담당 반: {teacher.number}</div>
                   )}

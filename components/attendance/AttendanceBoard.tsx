@@ -1,9 +1,8 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CircleCheck, CircleX, GraduationCap, Presentation, X } from "lucide-react";
-import useAttendanceStore from "@/app/(shared)/(store)/attendanceStore";
 import {
   type ClassData,
   getStudentAttendanceErrorMessage,
@@ -17,22 +16,28 @@ import TeacherAttendance, { type Teacher } from "./TeacherAttendance";
 import styles from "./attendance.module.css";
 import simple from "./simple.module.css";
 import cards from "./cards.module.css";
+import { statusLabel, type Mark } from "./rosterData";
 import type { View } from "./views";
 
 export type { Teacher };
 
 type Group = "student" | "teacher";
-type Mark = "ATTEND" | "LATE";
 
 interface Props {
   view: View;
+  // 카드형에서 탭과 검색창 사이에 놓는 날짜 선택
+  datePicker?: ReactNode;
   classes: ClassData[];
   teachers: Teacher[];
   statuses: TeacherAttendanceStatuses;
-  onMarkStudent: (id: number, classId: number, status: Mark) => Promise<unknown>;
+  // 조회 날짜의 학년도. 그해의 담임 반을 보여준다.
+  schoolYear: number;
+  onMarkStudent: (id: number, status: Mark) => Promise<unknown>;
   onMarkTeacher: (id: number, status: Mark) => Promise<unknown>;
   studentLoading?: boolean;
   teacherLoading?: boolean;
+  studentSwitching?: boolean;
+  teacherSwitching?: boolean;
   studentError?: boolean;
   teacherError?: boolean;
   onRetryStudent?: () => void;
@@ -41,7 +46,7 @@ interface Props {
 }
 
 // 학생은 09:00부터, 선생님은 09:01부터 지각이다.
-export function checkInStatus(group: Group, now: Date): Mark {
+export function checkInStatus(group: Group, now: Date): "ATTEND" | "LATE" {
   const minutes = now.getHours() * 60 + now.getMinutes();
   return minutes < (group === "student" ? 540 : 541) ? "ATTEND" : "LATE";
 }
@@ -54,21 +59,10 @@ const groups = [
 const layouts = { simple, cards, list: styles };
 
 export default memo(function AttendanceBoard(props: Props) {
-  const { view, onMarkStudent, onMarkTeacher } = props;
+  const { view, datePicker, onMarkStudent, onMarkTeacher } = props;
   const [active, setActive] = useState<Group>("student");
   const [queries, setQueries] = useState({ student: "", teacher: "" });
   const [notice, setNotice] = useState<{ message: string; error: boolean } | null>(null);
-  const headerSearch = useAttendanceStore((state) => state.headerSearch);
-  const setHeaderSearch = useAttendanceStore((state) => state.setHeaderSearch);
-
-  useEffect(() => {
-    if (props.preview || !headerSearch) return;
-    const { type, query } = headerSearch;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- 앱의 공통 헤더에서 넘어온 검색을 한 번만 적용한다.
-    setActive(type);
-    setQueries((prev) => ({ ...prev, [type]: query }));
-    setHeaderSearch(null);
-  }, [headerSearch, props.preview, setHeaderSearch]);
 
   useEffect(() => {
     if (!notice) return;
@@ -76,12 +70,12 @@ export default memo(function AttendanceBoard(props: Props) {
     return () => clearTimeout(timer);
   }, [notice]);
 
-  const mark = useCallback(async (group: Group, name: string, save: (status: Mark) => Promise<unknown>) => {
-    const status = checkInStatus(group, new Date());
+  const mark = useCallback(async (group: Group, name: string, save: (status: Mark) => Promise<unknown>, chosen?: Mark) => {
+    const status = chosen ?? checkInStatus(group, new Date());
     try {
       await save(status);
       setNotice({
-        message: `${name}님의 ${status === "ATTEND" ? "출석" : "지각"}이 기록되었습니다.`,
+        message: `${name}님이 ${statusLabel[status]}${status === "OTHER" ? "로" : "으로"} 기록되었습니다.`,
         error: false,
       });
       return true;
@@ -92,23 +86,26 @@ export default memo(function AttendanceBoard(props: Props) {
     }
   }, []);
   // 알림이 뜨고 사라질 때 명단까지 다시 그리지 않도록 함수와 탭을 고정한다.
-  const markStudent = useCallback((student: ClassData["students"][number], classId: number) =>
-    mark("student", student.name, (status) => onMarkStudent(student.id, classId, status)), [mark, onMarkStudent]);
-  const markTeacher = useCallback((teacher: Teacher) =>
-    mark("teacher", teacher.name, (status) => onMarkTeacher(teacher.id, status)), [mark, onMarkTeacher]);
+  const markStudent = useCallback((student: ClassData["students"][number], chosen?: Mark) =>
+    mark("student", student.name, (status) => onMarkStudent(student.id, status), chosen), [mark, onMarkStudent]);
+  const markTeacher = useCallback((teacher: Teacher, chosen?: Mark) =>
+    mark("teacher", teacher.name, (status) => onMarkTeacher(teacher.id, status), chosen), [mark, onMarkTeacher]);
   const searchStudent = useCallback((student: string) => setQueries((prev) => ({ ...prev, student })), []);
   const searchTeacher = useCallback((teacher: string) => setQueries((prev) => ({ ...prev, teacher })), []);
 
   const layout = layouts[view];
-  const tabs = useMemo(() => (
-    <div className={layouts[view].tabs} role="group" aria-label="출석 대상">
-      {groups.map(({ type, label, Icon }) => (
-        <button key={type} type="button" aria-pressed={active === type} onClick={() => setActive(type)}>
-          {view === "simple" ? null : <Icon size={19} />} {label}
-        </button>
-      ))}
-    </div>
-  ), [active, view]);
+  const tabs = useMemo(() => {
+    const buttons = (
+      <div className={layouts[view].tabs} role="group" aria-label="출석 대상">
+        {groups.map(({ type, label, Icon }) => (
+          <button key={type} type="button" aria-pressed={active === type} onClick={() => setActive(type)}>
+            {view !== "simple" && <Icon size={19} aria-hidden />} {label}
+          </button>
+        ))}
+      </div>
+    );
+    return view === "cards" ? <div className={cards.pickers}>{buttons}{datePicker}</div> : buttons;
+  }, [active, view, datePicker]);
 
   return (
     <div className={styles.frame}>
@@ -120,6 +117,7 @@ export default memo(function AttendanceBoard(props: Props) {
           active={active === "student"}
           classes={props.classes}
           loading={props.studentLoading}
+          switching={props.studentSwitching}
           error={props.studentError}
           onRetry={props.onRetryStudent}
           preview={props.preview}
@@ -133,7 +131,9 @@ export default memo(function AttendanceBoard(props: Props) {
           active={active === "teacher"}
           teachers={props.teachers}
           statuses={props.statuses}
+          schoolYear={props.schoolYear}
           loading={props.teacherLoading}
+          switching={props.teacherSwitching}
           error={props.teacherError}
           onRetry={props.onRetryTeacher}
           preview={props.preview}

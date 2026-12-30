@@ -22,5 +22,4 @@
   .picker > div { right: 50%; transform: translateX(50%); }
   .picker > button { padding-inline: 3px; }
   .picker > button span { font-size: 14px; }
-  .date:has(> button:nth-child(4)) .picker > button svg { display: none; }
 }

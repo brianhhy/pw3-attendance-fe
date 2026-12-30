@@ -1,30 +1,36 @@
+"use client";
+
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, type LucideIcon } from "lucide-react";
 import SpotlightCard from "@/app/(shared)/(components)/SpotlightCard";
-import { formatAttendanceWeek } from "@/app/(shared)/utils/dateUtil";
-import { countAttendance, type AttendanceStatus } from "./attendanceStats";
+import { getDailySummary } from "@/app/(shared)/(api)/attendance";
+import { queryKeys } from "@/app/(shared)/(api)/queryKeys";
+import { formatAttendanceWeek, getAttendanceSunday } from "@/app/(shared)/utils/dateUtil";
 
 interface Props {
   title: string;
   Icon: LucideIcon;
-  sunday: string;
-  statuses: AttendanceStatus[];
-  isPending: boolean;
-  isError: boolean;
-  onRetry: () => void;
+  group: "students" | "teachers";
 }
 
-export default function AttendanceCard({ title, Icon, sunday, statuses, isPending, isError, onRetry }: Props) {
-  const stats = countAttendance(statuses);
+export default function AttendanceCard({ title, Icon, group }: Props) {
+  const sunday = getAttendanceSunday();
+  // 학생 카드와 선생님 카드가 같은 응답을 나눠 쓴다.
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: queryKeys.dailySummary(sunday),
+    queryFn: () => getDailySummary(sunday),
+  });
+  const stats = data?.[group];
   const items = [
-    { label: "출석", value: stats.ATTEND, color: "text-emerald-500" },
-    { label: "지각", value: stats.LATE, color: "text-amber-500" },
-    { label: "미입력", value: stats.unrecorded, color: "text-gray-500 dark:text-gray-400" },
+    { label: "출석", value: stats?.attendCount, color: "text-emerald-500" },
+    { label: "지각", value: stats?.lateCount, color: "text-amber-500" },
+    { label: "미입력", value: stats?.uncheckedCount, color: "text-gray-500 dark:text-gray-400" },
   ];
   // 직접 결석·기타로 기록한 사람은 위 세 항목에 들어가지 않으므로 따로 알린다.
   const others = [
-    stats.ABSENT > 0 && `결석 ${stats.ABSENT}명`,
-    stats.OTHER > 0 && `기타 ${stats.OTHER}명`,
+    stats?.absentCount && `결석 ${stats.absentCount}명`,
+    stats?.otherCount && `기타 ${stats.otherCount}명`,
   ].filter(Boolean).join(", ");
 
   return (
@@ -48,7 +54,7 @@ export default function AttendanceCard({ title, Icon, sunday, statuses, isPendin
       {isError ? (
         <div role="alert" className="flex min-h-[56px] items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
           출석 현황을 불러오지 못했습니다.
-          <button type="button" onClick={onRetry} className="font-semibold text-[#2C79FF] hover:underline">다시 시도</button>
+          <button type="button" onClick={() => { void refetch(); }} className="font-semibold text-[#2C79FF] hover:underline">다시 시도</button>
         </div>
       ) : (
         <dl className="flex gap-8" aria-busy={isPending}>
@@ -69,11 +75,13 @@ export default function AttendanceCard({ title, Icon, sunday, statuses, isPendin
         {isPending || isError ? null : others ? `이 밖에 ${others}이 있습니다.` : "매주 일요일만 집계합니다."}
       </p>
       <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800">
-        <span className="text-sm text-gray-500 dark:text-gray-400">출석률 (지각 포함)</span>
+        <span className="text-sm text-gray-500 dark:text-gray-400">
+          출석률 (지각 포함{stats?.longTermAbsentCount ? `, 장기 미출석 ${stats.longTermAbsentCount}명 제외` : ""})
+        </span>
         {isPending ? (
           <div className="h-5 w-10 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse" />
         ) : (
-          <span className="text-sm font-bold text-gray-800 dark:text-gray-100">{isError ? "-" : `${stats.rate}%`}</span>
+          <span className="text-sm font-bold text-gray-800 dark:text-gray-100">{stats ? `${stats.attendanceRate}%` : "-"}</span>
         )}
       </div>
     </SpotlightCard>

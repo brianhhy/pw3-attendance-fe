@@ -1,4 +1,4 @@
-/* 출석 화면의 색과 글꼴. /attendance와 /components 미리보기가 함께 쓴다. */
+/* 출석 화면의 색. /attendance와 /components 미리보기가 함께 쓴다. */
 .theme {
   --surface: #fff;
   --text: #17223a;
@@ -11,7 +11,6 @@
   --theme-hover: #1c5fdc;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   letter-spacing: -.025em;
 }
 :global(.dark) .theme {

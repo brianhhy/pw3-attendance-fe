@@ -185,6 +185,11 @@
 .panel li + li { border-top: 1px solid var(--line); }
 .number { color: var(--subtle); font-size: 13px; font-weight: 500; }
 .name { overflow-wrap: anywhere; font-size: 16px; font-weight: 600; letter-spacing: -.025em; }
+.badge { font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--subtle); word-break: keep-all; }
+.badge[data-tone="absent"] { color: #b93a32; }
+.badge[data-tone="late"] { color: #a15a07; }
+:global(.dark) .badge[data-tone="absent"] { color: #ff9d94; }
+:global(.dark) .badge[data-tone="late"] { color: #fdc878; }
 .teachers { margin-top: -7px; }
 .teachers li { min-height: 78px; gap: 13px; padding-inline: 3px; }
 .teachers .name { font-size: 17px; }
@@ -239,6 +244,9 @@
 .status[data-status="LATE"] { color: #b46704; background: #fff3da; }
 :global(.dark) .status[data-status="ATTEND"] { color: #6ce8bb; background: #143e36; }
 :global(.dark) .status[data-status="LATE"] { color: #fdc878; background: #48341e; }
+/* 금방 바뀌면 깜빡이지 않도록 조금 늦게 흐려진다. */
+.roster { transition: opacity .15s; }
+.roster[inert] { opacity: .4; transition-delay: .15s; }
 .empty { display: grid; justify-items: center; gap: 12px; color: var(--subtle); font-size: 15px; padding-block: 60px; }
 .empty button { color: var(--tone); font-weight: 600; }
 .notice {

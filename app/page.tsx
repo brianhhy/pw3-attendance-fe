@@ -3,21 +3,18 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import logo from "@/public/images/logo.png";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import CardSwap, { Card } from "@/components/ui/CardSwap";
-import SpecularButton from "@/components/ui/SpecularButton";
 import Stepper, { Step } from "@/components/ui/Stepper";
-import { CheckCircle2, Bot, BarChart3, X } from "lucide-react";
 import { login, signup, refresh } from "./(shared)/(api)/auth";
 import useAuthStore from "./(shared)/(store)/authStore";
 import { setCookie, getCookie, removeCookie, epochSecondsToDate } from "@/lib/utils";
@@ -25,22 +22,16 @@ import Alert from "./(shared)/(modal)/Alert";
 
 const highlights = [
   {
-    title: "실시간 출석 체크",
-    description: "실시간으로 출석 상태를 확인하고 기록할 수 있습니다.",
-    icon: CheckCircle2,
-    images: ["/images/attendance.png"],
+    title: "출석 체크",
+    description: "학생과 선생님의 출석을 바로 기록하고 확인합니다.",
   },
   {
-    title: "AI 출석 에이전트",
-    description: "AI가 출석 데이터를 분석하여 적절한 피드백을 제공합니다.",
-    icon: Bot,
-    images: ["/images/aichat2.png"],
+    title: "출석 도우미",
+    description: "장기 결석자나 학년별 출석률을 AI에게 물어봅니다.",
   },
   {
-    title: "통계 리포트",
-    description: "출석 통계와 리포트를 통해 출석 현황을 쉽게 파악할 수 있습니다.",
-    icon: BarChart3,
-    images: ["/images/statistics.png"],
+    title: "통계와 보고서",
+    description: "주일별 출석 추이와 월별 보고서를 봅니다.",
   },
 ];
 
@@ -149,20 +140,23 @@ export default function LoginPage() {
 
   if (checkingSession) {
     return (
-      <div className="flex h-full items-center justify-center bg-linear-to-b from-[#FFFFFF] to-[#ECEDFF] dark:from-gray-900 dark:to-gray-950" />
+      <div className="h-full bg-page" />
     );
   }
 
   return (
-    <div className="relative flex h-full items-center justify-center overflow-hidden bg-linear-to-b from-[#FFFFFF] to-[#ECEDFF] dark:from-gray-900 dark:to-gray-950 px-4">
-      <div className="relative grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl bg-transparent lg:grid-cols-2">
-        <div className="flex flex-col items-center justify-center gap-6 p-12 text-center">
-          <Image src="/images/logo.png" alt="logo" width={140} height={64} priority />
-          <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-bold text-[#2C79FF]">파워웨이브 3부 출석부</h1>
+    <div className="flex h-full items-center justify-center overflow-y-auto bg-page p-4">
+      <div className="my-auto grid w-full max-w-md grid-cols-1 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900 lg:max-w-4xl lg:grid-cols-2">
+        <div className="flex flex-col justify-center gap-8 p-6 sm:p-10">
+          <div>
+            <div className="flex items-center gap-2">
+              <Image src={logo} alt="" width={40} height={40} priority />
+              <p className="text-xl font-bold text-brand-text">Church<span className="text-foreground">Mate</span></p>
+            </div>
+            <h1 className="mt-6 text-2xl font-bold text-foreground">매주 일요일의 출석부</h1>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex w-full max-w-sm flex-col gap-4 text-left">
+          <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="id" className="text-gray-900 dark:text-gray-100">아이디</Label>
               <Input
@@ -172,8 +166,7 @@ export default function LoginPage() {
                 spellCheck={false}
                 value={id}
                 onChange={(e) => setId(e.target.value)}
-                placeholder="아이디를 입력하세요"
-                className="bg-white dark:bg-gray-900 border-gray-100 dark:border-gray-800 text-gray-900 dark:text-gray-100 focus:text-gray-900 dark:focus:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus-visible:border-[#2C79FF] focus-visible:ring-[#2C79FF]/30"
+                className="h-11"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -186,8 +179,7 @@ export default function LoginPage() {
                 spellCheck={false}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="비밀번호를 입력하세요"
-                className="bg-white dark:bg-gray-900 border-gray-100 dark:border-gray-800 text-gray-900 dark:text-gray-100 focus:text-gray-900 dark:focus:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus-visible:border-[#2C79FF] focus-visible:ring-[#2C79FF]/30"
+                className="h-11"
               />
             </div>
 
@@ -203,22 +195,17 @@ export default function LoginPage() {
               <DialogTrigger asChild>
                 <button
                   type="button"
-                  className="self-end text-sm text-[#2C79FF] underline-offset-4 hover:underline"
+                  className="self-end text-sm text-brand-text underline-offset-4 hover:underline"
                 >
                   회원가입
                 </button>
               </DialogTrigger>
               <DialogContent
                 className="overflow-y-auto sm:max-h-[calc(100dvh-2rem)] dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100"
-                showCloseButton={false}
               >
-                <DialogClose className="absolute top-4 right-4 w-12 h-12 rounded-full flex items-center justify-center bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors focus:outline-hidden disabled:pointer-events-none z-50 cursor-pointer">
-                  <X className="w-6 h-6" />
-                  <span className="sr-only">Close</span>
-                </DialogClose>
                 <DialogHeader>
                   <DialogTitle>회원가입</DialogTitle>
-                  <DialogDescription>아래 단계를 따라 회원가입을 진행하세요.</DialogDescription>
+                  <DialogDescription>관리자 승인을 받은 뒤 로그인할 수 있습니다.</DialogDescription>
                 </DialogHeader>
 
                 <Stepper
@@ -248,7 +235,7 @@ export default function LoginPage() {
                         onChange={(e) => setSignupId(e.target.value)}
                         placeholder="사용할 아이디를 입력하세요"
                       />
-                      <p id="signup-id-hint" className="text-xs leading-relaxed text-[#697077]">
+                      <p id="signup-id-hint" className="text-xs leading-relaxed text-gray-600 dark:text-gray-400">
                         4~50자 · 영문, 숫자, 점(.), 밑줄(_), 하이픈(-)만 사용할 수 있습니다. 이미 사용 중인 아이디는 사용할 수 없습니다.
                       </p>
                     </div>
@@ -266,7 +253,7 @@ export default function LoginPage() {
                           onChange={(e) => setSignupPassword(e.target.value)}
                           placeholder="8~72자 입력하세요"
                         />
-                        <p id="signup-password-hint" className="text-xs leading-relaxed text-[#697077]">
+                        <p id="signup-password-hint" className="text-xs leading-relaxed text-gray-600 dark:text-gray-400">
                           8~72자 · 영문·숫자·특수문자 조합은 필수가 아닙니다.
                         </p>
                       </div>
@@ -301,7 +288,7 @@ export default function LoginPage() {
                           onChange={(e) => setSignupName(e.target.value)}
                           placeholder="이름을 입력하세요"
                         />
-                        <p id="signup-name-hint" className="text-xs leading-relaxed text-[#697077]">
+                        <p id="signup-name-hint" className="text-xs leading-relaxed text-gray-600 dark:text-gray-400">
                           최대 50자 · 공백만 입력할 수 없습니다.
                         </p>
                       </div>
@@ -316,7 +303,7 @@ export default function LoginPage() {
                           onChange={(e) => setSignupEmail(e.target.value)}
                           placeholder="이메일을 입력하세요"
                         />
-                        <p id="signup-email-hint" className="text-xs leading-relaxed text-[#697077]">
+                        <p id="signup-email-hint" className="text-xs leading-relaxed text-gray-600 dark:text-gray-400">
                           올바른 이메일 형식(예: name@example.com) · 최대 254자 · 이미 사용 중인 이메일은 사용할 수 없습니다.
                         </p>
                       </div>
@@ -331,7 +318,7 @@ export default function LoginPage() {
                           onChange={(e) => setSignupPhone(e.target.value)}
                           placeholder="휴대폰 번호를 입력하세요"
                         />
-                        <p id="signup-phone-hint" className="text-xs leading-relaxed text-[#697077]">
+                        <p id="signup-phone-hint" className="text-xs leading-relaxed text-gray-600 dark:text-gray-400">
                           입력은 최대 20자 · 숫자, +, 괄호, 공백, 하이픈(-)을 사용할 수 있습니다. 기호와 공백을 제외한 숫자는 9~15자리여야 합니다.
                         </p>
                       </div>
@@ -339,29 +326,29 @@ export default function LoginPage() {
                   </Step>
                   <Step>
                     <div className="flex flex-col gap-3 text-left">
-                      <h3 className="text-lg font-bold text-[#2C79FF]">가입 정보 확인</h3>
-                      <dl className="flex flex-col gap-2 rounded-lg bg-[#F2F4F6] dark:bg-gray-800 p-4 text-sm">
+                      <h3 className="font-semibold text-foreground">가입 정보 확인</h3>
+                      <dl className="flex flex-col gap-2 rounded-lg bg-gray-50 dark:bg-gray-800 p-4 text-sm">
                         <div className="flex justify-between gap-4">
-                          <dt className="text-[#697077] dark:text-gray-400">아이디</dt>
-                          <dd className="font-medium text-[#1B1C1E] dark:text-gray-100">{signupId}</dd>
+                          <dt className="text-gray-600 dark:text-gray-400">아이디</dt>
+                          <dd className="font-medium text-gray-900 dark:text-gray-100">{signupId}</dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <dt className="text-[#697077] dark:text-gray-400">비밀번호</dt>
-                          <dd className="font-medium text-[#1B1C1E] dark:text-gray-100">
+                          <dt className="text-gray-600 dark:text-gray-400">비밀번호</dt>
+                          <dd className="font-medium text-gray-900 dark:text-gray-100">
                             {"•".repeat(signupPassword.length)}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <dt className="text-[#697077] dark:text-gray-400">이름</dt>
-                          <dd className="font-medium text-[#1B1C1E] dark:text-gray-100">{signupName}</dd>
+                          <dt className="text-gray-600 dark:text-gray-400">이름</dt>
+                          <dd className="font-medium text-gray-900 dark:text-gray-100">{signupName}</dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <dt className="text-[#697077] dark:text-gray-400">이메일</dt>
-                          <dd className="font-medium text-[#1B1C1E] dark:text-gray-100">{signupEmail}</dd>
+                          <dt className="text-gray-600 dark:text-gray-400">이메일</dt>
+                          <dd className="font-medium text-gray-900 dark:text-gray-100">{signupEmail}</dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <dt className="text-[#697077] dark:text-gray-400">휴대폰 번호</dt>
-                          <dd className="font-medium text-[#1B1C1E] dark:text-gray-100">{signupPhone}</dd>
+                          <dt className="text-gray-600 dark:text-gray-400">휴대폰 번호</dt>
+                          <dd className="font-medium text-gray-900 dark:text-gray-100">{signupPhone}</dd>
                         </div>
                       </dl>
                     </div>
@@ -370,51 +357,20 @@ export default function LoginPage() {
               </DialogContent>
             </Dialog>
 
-            <SpecularButton
-              type="submit"
-              size="md"
-              className="mt-2 w-full"
-              tint="#2C79FF"
-              tintOpacity={1}
-              textColor="#ffffff"
-              lineColor="#ffffff"
-              baseColor="#1B4FB8"
-              disabled={isSubmitting}
-            >
+            <button type="submit" disabled={isSubmitting} className="mt-2 h-11 w-full rounded-lg bg-brand text-sm font-medium text-white transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50">
               {isSubmitting ? "로그인 중..." : "로그인"}
-            </SpecularButton>
+            </button>
           </form>
         </div>
 
-        <div className="relative hidden lg:block">
-          <div className="absolute -bottom-16 -right-16 h-[500px] w-[600px]">
-            <CardSwap width={500} height={400} cardDistance={60} verticalDistance={70} delay={4000} pauseOnHover>
-              {highlights.map((item) => (
-                <Card key={item.title} className="flex flex-col gap-3 overflow-hidden p-6 text-left">
-                  <div className="flex items-center gap-2">
-                    <item.icon className="size-5 shrink-0 text-[#2C79FF]" />
-                    <h3 className="text-lg font-bold text-[#2C79FF]">{item.title}</h3>
-                  </div>
-                  <p className="text-sm text-[#697077] dark:text-gray-400">{item.description}</p>
-                  <div className="flex flex-1 gap-2">
-                    {item.images.map((src) => (
-                      <div key={src} className="relative flex-1 overflow-hidden rounded-lg border border-[#E8ECFF] dark:border-gray-700">
-                        <Image
-                          src={src}
-                          alt=""
-                          fill
-                          quality={95}
-                          sizes={item.images.length > 1 ? "220px" : "450px"}
-                          className="object-cover object-top"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-              ))}
-            </CardSwap>
-          </div>
-        </div>
+        <dl className="hidden flex-col justify-center border-l border-gray-200 px-10 dark:border-gray-700 lg:flex">
+          {highlights.map((item) => (
+            <div key={item.title} className="border-b border-gray-200 py-6 last:border-b-0 dark:border-gray-700">
+              <dt className="font-semibold text-foreground">{item.title}</dt>
+              <dd className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{item.description}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       <Alert open={alertOpen} onOpenChange={setAlertOpen} type={alertType} message={alertMessage} />

@@ -1,11 +1,12 @@
 import Header from "@/app/(shared)/(components)/Header";
 import Sidebar from "@/app/(shared)/(components)/Sidebar";
 import AuthSession from "@/app/(shared)/(components)/AuthSession";
+import styles from "./layout.module.css";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthSession>
-      <div className="flex h-full bg-linear-to-b from-[#FFFFFF] to-[#ECEDFF] dark:from-gray-900 dark:to-gray-950">
+      <div className={`${styles.shell} flex h-full`}>
         {/* Sidebar */}
         <Sidebar />
 
