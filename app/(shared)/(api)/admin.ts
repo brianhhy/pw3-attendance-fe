@@ -49,6 +49,19 @@ export const changeMyPassword = async (currentPassword: string, newPassword: str
   return response.data;
 };
 
+interface UpdateProfileRequest {
+  currentPassword: string;
+  name: string;
+  email: string;
+  phone: string;
+}
+
+// 내 정보를 수정한다. 새 비밀번호를 보내지 않으므로 로그인은 유지된다.
+export const updateMyProfile = async (request: UpdateProfileRequest): Promise<LoginResponse["admin"]> => {
+  const response = await axios.patch(`${process.env.API_URL}/auth/me`, request);
+  return response.data;
+};
+
 // 관리자 가입 신청을 승인한다.
 export const approveAdmin = async (id: number) => {
   const response = await axios.patch(`${process.env.API_URL}/super-admin/admins/${id}/approve`);
