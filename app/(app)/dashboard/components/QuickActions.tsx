@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
-import { Send, Users, CalendarDays, BarChart2 } from "lucide-react";
+import { Send, Users, CalendarDays, UserRoundPlus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import SpotlightCard from "@/app/(shared)/(components)/SpotlightCard";
 
 const MatchingModal = dynamic(() => import("@/app/(shared)/(modal)/MatchingModal"), { ssr: false });
 const ExportAttendance = dynamic(() => import("@/app/(shared)/(modal)/ExportAttendance"), { ssr: false });
+const RegisterStudent = dynamic(() => import("@/app/(shared)/(modal)/RegisterStudent"), { ssr: false });
 const EventSetting = dynamic(() => import("@/app/(shared)/(modal)/EventSetting"), { ssr: false });
 
-type ActionKey = "export" | "matching" | "event" | "report";
+type ActionKey = "export" | "matching" | "event" | "newFriend";
 
 interface CardConfig {
   key: ActionKey;
@@ -22,22 +22,17 @@ interface CardConfig {
 }
 
 const cards: CardConfig[] = [
-  { key: "report",   icon: BarChart2,   title: "월별 출석 보고서", desc: "저장된 보고서를 확인하세요" },
+  { key: "newFriend", icon: UserRoundPlus, title: "새친구 등록",   desc: "학생 목록에 추가하세요" },
   { key: "export",   icon: Send,        title: "출석부 보내기",   desc: "이번 주 출석 현황을 공유하세요" },
   { key: "matching", icon: Users,       title: "반 배정하기",     desc: "학생·선생님을 반에 배정하세요" },
   { key: "event",    icon: CalendarDays, title: "이벤트 설정",    desc: "특별 일정을 등록하세요" },
 ];
 
 export default function QuickActions() {
-  const router = useRouter();
   const [open, setOpen] = useState<ActionKey | null>(null);
 
   const handleActionClick = (key: ActionKey, disabled?: boolean) => {
     if (disabled) return;
-    if (key === "report") {
-      router.push("/monthly-report");
-      return;
-    }
     setOpen(key);
   };
 
@@ -71,6 +66,7 @@ export default function QuickActions() {
         </div>
       </div>
 
+      <RegisterStudent open={open === "newFriend"} onOpenChange={(v) => !v && setOpen(null)} />
       <ExportAttendance open={open === "export"} onOpenChange={(v) => !v && setOpen(null)} />
       <MatchingModal open={open === "matching"} onOpenChange={(v) => !v && setOpen(null)} />
       <EventSetting open={open === "event"} onOpenChange={(v) => !v && setOpen(null)} />
