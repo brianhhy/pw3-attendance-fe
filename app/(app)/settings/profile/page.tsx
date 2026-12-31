@@ -4,22 +4,19 @@ import { useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { updateMyProfile } from "@/app/(shared)/(api)/admin";
 import useAuthStore from "@/app/(shared)/(store)/authStore";
-import { formatPhoneNumber } from "@/app/(shared)/utils/modalUtil";
+import { adminPhoneError, formatAdminPhone } from "@/app/(shared)/utils/modalUtil";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const fieldClass = "h-12 text-base md:text-base";
 
-// 서버는 연락처를 숫자만 저장한다. 휴대폰 번호일 때만 하이픈을 넣어 보여준다.
-const formatPhone = (phone: string) => (/^01\d{8,9}$/.test(phone) ? formatPhoneNumber(phone) : phone);
-
 export default function ProfilePage() {
   // AuthSession이 관리자 정보를 불러온 뒤에 이 화면을 그리므로 처음부터 값이 있다.
   const admin = useAuthStore((state) => state.admin);
   const [name, setName] = useState(admin?.name ?? "");
   const [email, setEmail] = useState(admin?.email ?? "");
-  const [phone, setPhone] = useState(formatPhone(admin?.phone ?? ""));
+  const [phone, setPhone] = useState(formatAdminPhone(admin?.phone ?? ""));
   const [currentPassword, setCurrentPassword] = useState("");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -27,7 +24,7 @@ export default function ProfilePage() {
   const submittingRef = useRef(false);
 
   const digits = phone.replace(/\D/g, "");
-  const phoneError = phone && (digits.length < 9 || digits.length > 15) ? "연락처는 숫자 9~15자리여야 합니다." : "";
+  const phoneError = adminPhoneError(phone);
   const changed = name.trim() !== admin?.name || email.trim() !== admin?.email || digits !== admin?.phone?.replace(/\D/g, "");
   const canSubmit = changed && !!name.trim() && !!email.trim() && !!phone && !phoneError && !!currentPassword && !submitting;
 
@@ -48,7 +45,7 @@ export default function ProfilePage() {
       if (accessToken) useAuthStore.getState().setAuth(accessToken, updated);
       setName(updated.name);
       setEmail(updated.email);
-      setPhone(formatPhone(updated.phone));
+      setPhone(formatAdminPhone(updated.phone));
       setCurrentPassword("");
       setSaved(true);
     } catch (error) {
@@ -80,7 +77,7 @@ export default function ProfilePage() {
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="profile-phone">연락처</Label>
-            <Input id="profile-phone" type="tel" autoComplete="tel" value={phone} onChange={edit((value) => setPhone(formatPhone(value.replace(/\D/g, ""))))} disabled={submitting} aria-describedby="profile-phone-error" aria-invalid={!!phoneError} required className={fieldClass} />
+            <Input id="profile-phone" type="tel" autoComplete="tel" value={phone} onChange={edit((value) => setPhone(formatAdminPhone(value)))} disabled={submitting} aria-describedby="profile-phone-error" aria-invalid={!!phoneError} required className={fieldClass} />
             <p id="profile-phone-error" aria-live="polite" className="text-sm text-red-600 empty:hidden dark:text-red-400">{phoneError}</p>
           </div>
           <div className="flex flex-col gap-2 border-t border-gray-200 pt-5 dark:border-gray-700">

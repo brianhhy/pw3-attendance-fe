@@ -1,14 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
-import { KeyRound, Search } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { KeyRound, Pencil, Search, Trash2 } from "lucide-react";
 import { getAdmins, resetAdminPassword, type AdminApplicant, type ApprovalStatus } from "@/app/(shared)/(api)/admin";
+import { queryKeys } from "@/app/(shared)/(api)/queryKeys";
 import useAuthStore from "@/app/(shared)/(store)/authStore";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { DeleteAccountDialog, EditAccountDialog } from "./AccountDialogs";
+import { errorMessage } from "./errorMessage";
 
 const statusLabels: Record<ApprovalStatus, string> = {
   APPROVED: "승인 완료",
@@ -16,22 +19,14 @@ const statusLabels: Record<ApprovalStatus, string> = {
   REJECTED: "가입 거절",
 };
 
-function errorMessage(error: unknown, fallback: string) {
-  if (isAxiosError(error)) {
-    if (error.response?.status === 403) return "승인된 슈퍼 어드민만 처리할 수 있습니다.";
-    if (error.response?.status === 404) return "계정을 찾을 수 없습니다. 목록을 새로고침해주세요.";
-    const message = error.response?.data?.message;
-    if (typeof message === "string") return message;
-  }
-  return fallback;
-}
-
 export default function AccountsPage() {
+  const queryClient = useQueryClient();
   const admin = useAuthStore((state) => state.admin);
   const isSuperAdmin = admin?.role === "SUPER_ADMIN" && admin.approvalStatus === "APPROVED";
   const [status, setStatus] = useState<ApprovalStatus>("APPROVED");
   const [search, setSearch] = useState("");
   const [target, setTarget] = useState<AdminApplicant | null>(null);
+  const [action, setAction] = useState<{ type: "edit" | "delete"; account: AdminApplicant } | null>(null);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -54,6 +49,13 @@ export default function AccountsPage() {
     new TextEncoder().encode(password).length > 72 ? "비밀번호는 UTF-8 기준 72바이트 이하여야 합니다." : "";
   const confirmationError = confirmation && password !== confirmation ? "비밀번호가 일치하지 않습니다." : "";
   const canSubmit = !!password && !passwordError && password === confirmation;
+
+  const finishAction = (message: string) => {
+    setAction(null);
+    setNotice(message);
+    void queryClient.invalidateQueries({ queryKey: ["admin-accounts"] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.pendingAdmins() });
+  };
 
   const closeReset = () => {
     if (submittingRef.current) return;
@@ -91,7 +93,7 @@ export default function AccountsPage() {
     <div className="mx-auto flex h-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">계정 관리</h1>
-        <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">일반 관리자 계정을 조회하고 새 비밀번호를 지정할 수 있습니다.</p>
+        <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">일반 관리자 계정을 조회·수정·삭제하고 새 비밀번호를 지정할 수 있습니다.</p>
       </div>
       {notice && <p role="status" className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-foreground dark:border-gray-700 dark:bg-gray-900">{notice}</p>}
       <section className="flex min-h-80 flex-1 flex-col rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 dark:text-gray-100 p-4 sm:p-6" aria-label="관리자 계정 목록">
@@ -125,14 +127,25 @@ export default function AccountsPage() {
                   <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">{account.name}</span><span className="text-xs text-gray-500 dark:text-gray-400">{statusLabels[status]}</span></div>
                   <p className="mt-1 break-all text-sm text-gray-600 dark:text-gray-400">{account.username} · {account.email}</p>
                 </div>
-                <button type="button" onClick={() => { setNotice(""); setTarget(account); }} className="flex shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800">
-                  <KeyRound className="h-4 w-4" />비밀번호 초기화
-                </button>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <Button type="button" size="lg" variant="outline" className="px-4" onClick={() => { setNotice(""); setAction({ type: "edit", account }); }}>
+                    <Pencil />수정
+                  </Button>
+                  <Button type="button" size="lg" variant="outline" className="px-4" onClick={() => { setNotice(""); setTarget(account); }}>
+                    <KeyRound />비밀번호 초기화
+                  </Button>
+                  <Button type="button" size="lg" variant="outline" onClick={() => { setNotice(""); setAction({ type: "delete", account }); }}
+                    className="border-red-300 bg-red-50 px-4 text-red-600 hover:bg-red-100 hover:text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950 dark:hover:text-red-300">
+                    <Trash2 />삭제
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
         )}
       </section>
+      {action?.type === "edit" && <EditAccountDialog account={action.account} onClose={() => setAction(null)} onDone={finishAction} />}
+      {action?.type === "delete" && <DeleteAccountDialog account={action.account} onClose={() => setAction(null)} onDone={finishAction} />}
       <Dialog open={!!target} onOpenChange={(open) => { if (!open) closeReset(); }}>
         <DialogContent className="content-start overflow-y-auto sm:max-h-[calc(100dvh-2rem)] dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100" showCloseButton={!submitting}>
           <DialogHeader>
