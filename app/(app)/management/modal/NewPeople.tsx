@@ -584,9 +584,9 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
         {isEditMode && (
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             onClick={handleDeleteClick}
-            className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-100 hover:bg-red-500 hover:text-white dark:hover:bg-red-500 dark:hover:text-white transition-colors"
+            className="border-red-300 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950 dark:hover:text-red-300"
           >
             삭제
           </Button>
@@ -594,7 +594,7 @@ export default function NewPeople({ open, onOpenChange, type, initialData, asPan
         <Button
           type="submit"
           disabled={submitMutation.isPending}
-          className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-100 hover:bg-[#2C79FF] hover:text-white dark:hover:bg-[#2C79FF] dark:hover:text-white transition-colors ml-auto"
+          className="ml-auto"
         >
           {submitMutation.isPending ? "저장 중..." : isEditMode ? "수정하기" : "추가"}
         </Button>
