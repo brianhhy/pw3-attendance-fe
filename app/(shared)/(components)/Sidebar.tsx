@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import {
     ChartColumn, ChevronDown, ChevronsUpDown, ClipboardCheck, ContactRound, FileText,
     Gift, GraduationCap, HeartHandshake, KeyRound, LayoutDashboard, LogOut, PanelLeftClose,
-    PanelLeftOpen, Presentation, ShieldUser, UserRound, UserRoundPlus, X, type LucideIcon,
+    PanelLeftOpen, Presentation, ShieldUser, UserRound, UserRoundPen, UserRoundPlus, X, type LucideIcon,
 } from "lucide-react";
 import { getAttendanceSunday } from "../utils/dateUtil";
 import { logout } from "../(api)/auth";
@@ -241,6 +241,10 @@ const Sidebar = ({ isMobile = false, onClose }: SidebarProps) => {
             <div className={styles.footer} ref={footer}>
                 {profileOpen && (
                     <ul className={styles.popover}>
+                        {renderLink(
+                            { href: "/settings/profile", label: "개인정보 수정", icon: UserRoundPen },
+                            pathname === "/settings/profile",
+                        )}
                         {renderLink(
                             { href: "/settings/password", label: "비밀번호 변경", icon: KeyRound },
                             pathname === "/settings/password",

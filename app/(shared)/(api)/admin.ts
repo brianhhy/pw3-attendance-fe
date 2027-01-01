@@ -49,6 +49,33 @@ export const changeMyPassword = async (currentPassword: string, newPassword: str
   return response.data;
 };
 
+export interface AdminProfile {
+  name: string;
+  email: string;
+  phone: string;
+}
+
+interface UpdateProfileRequest extends AdminProfile {
+  currentPassword: string;
+}
+
+// 내 정보를 수정한다. 새 비밀번호를 보내지 않으므로 로그인은 유지된다.
+export const updateMyProfile = async (request: UpdateProfileRequest): Promise<LoginResponse["admin"]> => {
+  const response = await axios.patch(`${process.env.API_URL}/auth/me`, request);
+  return response.data;
+};
+
+// 최고 관리자가 일반 관리자의 정보를 수정한다.
+export const updateAdmin = async (id: number, profile: AdminProfile): Promise<AdminApplicant> => {
+  const response = await axios.patch(`${process.env.API_URL}/super-admin/admins/${id}`, profile);
+  return response.data;
+};
+
+// 최고 관리자가 일반 관리자 계정을 영구 삭제한다.
+export const deleteAdmin = async (id: number): Promise<void> => {
+  await axios.delete(`${process.env.API_URL}/super-admin/admins/${id}`);
+};
+
 // 관리자 가입 신청을 승인한다.
 export const approveAdmin = async (id: number) => {
   const response = await axios.patch(`${process.env.API_URL}/super-admin/admins/${id}/approve`);
