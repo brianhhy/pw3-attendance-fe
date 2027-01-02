@@ -100,6 +100,10 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   text-align: center;
+  /* 꾹 누를 때 이름이 글자 선택되거나 기본 메뉴가 뜨지 않게 한다. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   word-break: keep-all;
 }
 .tile[data-status="pending"] {
