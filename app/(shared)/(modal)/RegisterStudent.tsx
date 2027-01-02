@@ -2,7 +2,6 @@
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
 import { CheckCircle2, X } from "lucide-react";
 import { getClassRooms, type ClassRoom } from "@/app/(shared)/(api)/classroom";
 import { assignStudentToClass } from "@/app/(shared)/(api)/matching";
@@ -11,10 +10,10 @@ import { addNewStudent, getStudentsList } from "@/app/(shared)/(api)/student";
 import { getSchoolYear, getTodayKST } from "@/app/(shared)/utils/dateUtil";
 import { formatPhoneNumber } from "@/app/(shared)/utils/modalUtil";
 import { classLabel } from "@/components/attendance/rosterData";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { errorMessage, Field, fieldClass, primaryClass, secondaryClass, TabletDialog, toDateString } from "./TabletForm";
 
 interface ExistingStudent {
   name: string;
@@ -31,11 +30,6 @@ const emptyForm = { name: "", birth: "", sex: "", phone: "", parentPhone: "", sc
 const schoolShort: Record<string, string> = { ELEMENTARY: "초", MIDDLE: "중", HIGH: "고" };
 const schoolOrder = ["ELEMENTARY", "MIDDLE", "HIGH"];
 
-// 태블릿에서 누르기 쉬운 높이. 글자가 16px보다 작으면 iPad가 입력할 때 화면을 확대한다.
-const fieldClass = "h-14 min-w-0 text-base md:text-base";
-const primaryClass = "flex h-14 items-center justify-center rounded-lg bg-brand px-8 text-base font-medium text-white transition-colors hover:bg-brand-strong disabled:bg-gray-100 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-400";
-const secondaryClass = "flex h-14 items-center justify-center rounded-lg border border-gray-200 px-8 text-base dark:border-gray-700";
-
 // 숫자만 눌러도 YYYY-MM-DD가 되도록 하이픈을 넣는다.
 function formatBirth(value: string) {
   const digits = value.replace(/\D/g, "").slice(0, 8);
@@ -47,26 +41,6 @@ function isValidBirth(birth: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth < "1900-01-01" || birth > getTodayKST()) return false;
   const date = new Date(`${birth}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === birth;
-}
-
-function toDateString(value: ExistingStudent["birth"]) {
-  return Array.isArray(value) ? value.map((part, index) => String(part).padStart(index ? 2 : 4, "0")).join("-") : value;
-}
-
-function errorMessage(error: unknown, fallback: string) {
-  const message = isAxiosError(error) ? error.response?.data?.message : null;
-  return typeof message === "string" ? message : fallback;
-}
-
-function Field({ id, label, required, children }: { id: string; label: string; required?: boolean; children: ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <Label htmlFor={id} className="text-base font-medium text-gray-600 dark:text-gray-300">
-        {label}{required && <span className="ml-1 text-brand-text">*</span>}
-      </Label>
-      {children}
-    </div>
-  );
 }
 
 function Choice({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
@@ -83,21 +57,11 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
-// 태블릿을 학생에게 건네주고 직접 입력하게 한다. 관리자 화면이 보이지 않도록 전체를 덮고,
-// 바깥을 누르거나 Esc를 눌러도 닫히지 않는다.
 export default function RegisterStudent({ open, onOpenChange }: Props) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        onEscapeKeyDown={(event) => event.preventDefault()}
-        showCloseButton={false}
-        aria-describedby={undefined}
-        className="inset-0 block h-dvh w-full max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 bg-gray-50 p-4 dark:bg-gray-950 sm:inset-0 sm:w-full sm:max-w-none sm:translate-x-0 sm:translate-y-0 sm:rounded-none sm:p-8"
-      >
-        <RegisterForm onClose={() => onOpenChange(false)} />
-      </DialogContent>
-    </Dialog>
+    <TabletDialog open={open} onOpenChange={onOpenChange}>
+      <RegisterForm onClose={() => onOpenChange(false)} />
+    </TabletDialog>
   );
 }
 
